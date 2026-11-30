@@ -139,11 +139,8 @@
 			new_rote.expected_quint_cost = rote_data["expected_quint_cost"]
 
 			// Compiled rote data
-			new_rote.source_nodes = rote_data["source_nodes"]
-			new_rote.rote_graph = rote_data["rote_graph"]
-			new_rote.rote_graph_reverse = rote_data["rote_graph_reverse"]
-			new_rote.node_data = rote_data["node_data"]
-			new_rote.execution_stack = rote_data["execution_stack"]
+			new_rote.rote_data = rote_data["rote_data"]
+			new_rote.activation_list = rote_data["activation_list"]
 			new_rote.port_values = rote_data["port_values"]
 
 			// Replace old rote

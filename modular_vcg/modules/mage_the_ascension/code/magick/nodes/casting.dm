@@ -5,10 +5,10 @@
 	max_nodes = 1
 
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE
+		out_act = MAGICK_PORT_TRIGGER
 	)
 
-/datum/rote_node/cast/execute(datum/magick_context/context)
+/datum/rote_node/cast/activate(datum/magick_context/context)
 	context.ritual_category = RITUAL_BRIEF_RITE
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
@@ -25,7 +25,7 @@
 	var/out_act_cast = "out_act_cast"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_succ = alist(
 			"name" = "Extend To",
 			"type" = MAGICK_DATATYPE_NUMBER,
@@ -40,7 +40,7 @@
 		out_act_cast = alist("name" = "Cast", "type" = MAGICK_DATATYPE_TRIGGER)
 	)
 
-/datum/rote_node/roll_arete/execute(datum/magick_context/context)
+/datum/rote_node/roll_arete/activate(datum/magick_context/context)
 	if (context.arete_locked_in)
 		return
 

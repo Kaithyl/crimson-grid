@@ -265,6 +265,7 @@ export const validateRote = (
     };
   }
 
+  const triggerOutUsed = new Set<string>();
   for (const wire of graph.wires) {
     const outNode = graph.nodes[wire.outNode];
     const inNode = graph.nodes[wire.inNode];
@@ -285,6 +286,17 @@ export const validateRote = (
       //const dbg = `DEBUG: bad link '${outNode.node.name}' output port ${wire.outPort} ('${outPort?.name ?? 'MISSING'}', type ${outPort?.type ?? 'N/A'}) -> '${inNode.node.name}' input port ${wire.inPort} ('${inPort?.name ?? 'MISSING'}', type ${inPort?.type ?? 'N/A'}). validLink=${outPort && inPort ? validLink(outPort, inPort) : false}`;
       //return { ok: false, error: dbg };
       return { ok: false, error: 'Your rote contains an invalid connection.' };
+    }
+    // Trigger ports can only have one output
+    if ((outPort.type & FLAG_TRIGGER) !== 0) {
+      const slot = `${wire.outNode}:${wire.outPort}`;
+      if (triggerOutUsed.has(slot)) {
+        return {
+          ok: false,
+          error: `"${outNode.node.name}" execution output "${outPort.name}" can only drive one line.`,
+        };
+      }
+      triggerOutUsed.add(slot);
     }
   }
 

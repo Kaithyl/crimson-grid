@@ -22,8 +22,8 @@
 	var/debug = FALSE
 
 // Both vars will be modified, so if passing from magick_rote, make sure to COPY instead of pass by ref
-/datum/magick_context/New(execution_stack = null, port_values = null)
-	src.execution_stack = execution_stack
+/datum/magick_context/New(activation_list = null, port_values = null)
+	src.activation_list = activation_list
 	//src.port_values = port_values
 	current_scope.port_values = port_values
 
@@ -41,24 +41,16 @@
 	// alist<id_prefix, visible port count> for extendable ports
 	var/alist/port_counts
 
-// returns the rote-specific node data
-/datum/magick_context/proc/get_node_data()
-	RETURN_TYPE(/datum/rote_node_data)
-	var/datum/rote_node_data/data = node_data ? node_data[current_node_id] : null
-	return data
-
 // returns the global singleton for a node
 /datum/magick_context/proc/get_node(node_id = current_node_id)
 	RETURN_TYPE(/datum/rote_node)
-	var/datum/rote_node_data/data = node_data ? node_data[node_id] : null
-	return data?.node
+	return rote_data?.get_node(node_id)
 
 // helper function for getting the port definition
 /datum/magick_context/proc/get_port(port)
 	RETURN_TYPE(/alist)
 	PRIVATE_PROC(TRUE)
-	var/datum/rote_node_data/data = get_node_data()
-	var/datum/rote_node/node = data?.node
+	var/datum/rote_node/node = get_node()
 	if (node == null)
 		return null
 	var/alist/def = node.inputs?[port]
@@ -149,17 +141,14 @@
 
 	// activating trigger port immediately sends signal to children
 	if ((def["type"] & MAGICK_DATATYPE_TRIGGER) && payload.value)
-		var/alist/edges = rote_graph ? rote_graph[current_node_id] : null
-		var/list/tuples = edges?[port]
-		if (tuples)
-			for (var/list/tuple as anything in tuples)
-				var/in_port = tuple[2]
-				var/child_id = tuple[3]
-				var/datum/rote_node/child = get_node(child_id)
-				var/alist/in_def = child?.inputs?[in_port]
-				if (in_def == null)
-					continue
-				enqueue_stack(child_id, current_scope.successes)
+		rote_data?.for_each_edge(current_node_id, port, CALLBACK(src, PROC_REF(activate_trigger_edge)))
+
+/datum/magick_context/proc/activate_trigger_edge(in_port, child_id)
+	var/datum/rote_node/child = get_node(child_id)
+	var/alist/in_def = child?.inputs?[in_port]
+	if (in_def == null)
+		return
+	enqueue_stack(child_id, current_scope.successes)
 
 /datum/rote_node/proc/debug(datum/magick_context/context)
 	to_chat(context.caster, span_info("DEBUG: --- [name] ([type]) ---"))

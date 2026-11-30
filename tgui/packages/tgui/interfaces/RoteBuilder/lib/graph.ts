@@ -137,13 +137,29 @@ export const graphReducer = (state: RoteGraph, action: GraphAction): RoteGraph =
       return patchNode(state, action.id, (node) => ({ ...node, x: action.at.x, y: action.at.y }));
     case 'link': {
       const wire = action.wire;
-      // An input port only has one source - the newest wire wins
-      const kept = state.wires.filter(
-        (w) => !(w.inNode === wire.inNode && w.inPort === wire.inPort),
-      );
-      // Stash custom values when input port is overwritten
-      const next = patchNode(state, wire.inNode, (node) => stashValue(node, wire.inPort));
-      return { ...next, wires: [...kept, wire] };
+      const outNode = state.nodes[wire.outNode];
+      const inNode = state.nodes[wire.inNode];
+      const outPort = outNode ? findPort(outNode.node, 'out', wire.outPort) : undefined;
+      const inPort = inNode ? findPort(inNode.node, 'in', wire.inPort) : undefined;
+      const outTrigger = !!outPort && (outPort.type & FLAG_TRIGGER) !== 0;
+      const inTrigger = !!inPort && (inPort.type & FLAG_TRIGGER) !== 0;
+
+      // Regular ports can produce multiple links but accept one input
+      // Trigger ports can produce one output but accept multiple links
+      const wires = state.wires.filter((w) => {
+        if (outTrigger && w.outNode === wire.outNode && w.outPort === wire.outPort) {
+          return false;
+        }
+        if (!inTrigger && w.inNode === wire.inNode && w.inPort === wire.inPort) {
+          return false;
+        }
+        return true;
+      });
+      // Stash custom values when a non-trigger input port is overwritten
+      const next = inTrigger
+        ? state
+        : patchNode(state, wire.inNode, (node) => stashValue(node, wire.inPort));
+      return { ...next, wires: [...wires, wire] };
     }
     case 'unlink': {
       const { nodeId, dir, port } = action.port;

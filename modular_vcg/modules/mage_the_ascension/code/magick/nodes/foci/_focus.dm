@@ -28,7 +28,7 @@
 	return
 
 // TODO: Handle vulgar and witnessed difficulty
-/datum/rote_node/focus/execute(datum/magick_context/context)
+/datum/rote_node/focus/activate(datum/magick_context/context)
 	SHOULD_NOT_OVERRIDE(TRUE)
 	if (context.has_consumed_successes)
 		return
@@ -80,20 +80,20 @@
 	// Accumulate difficulty modifiers from how the instrument is being used
 	if (discarded && has_instrument)
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT_DISCARDED] = MAGICK_DIFF_DISCARDED_INSTRUMENT
-		if (context.debug)
-			to_chat(caster, span_warning("DEBUG: [name] discarded instrument reduces difficulty by [MAGICK_DIFF_DISCARDED_INSTRUMENT]."))
+		//if (context.debug)
+		//	to_chat(caster, span_warning("DEBUG: [name] discarded instrument reduces difficulty by [MAGICK_DIFF_DISCARDED_INSTRUMENT]."))
 	else if (!has_instrument)
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT] = MAGICK_DIFF_NO_INSTRUMENT
-		if (context.debug)
-			to_chat(caster, span_warning("DEBUG: [name] missing instrument penalty [MAGICK_DIFF_NO_INSTRUMENT]."))
+		//if (context.debug)
+		//	to_chat(caster, span_warning("DEBUG: [name] missing instrument penalty [MAGICK_DIFF_NO_INSTRUMENT]."))
 		if (caster?.st_get_stat(STAT_TEMPORARY_WILLPOWER) >= MAGICK_WILLPOWER_NO_INSTRUMENT)
 			caster.st_change_stat(STAT_TEMPORARY_WILLPOWER, -MAGICK_WILLPOWER_NO_INSTRUMENT)
 		else
 			to_chat(caster, span_warning("You lack the Willpower to cast without an instrument."))
 	else
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT] = MAGE_PARADIGM_PENALTY(focus.paradigms, mage_splat.paradigm || NONE)
-		if (context.debug)
-			to_chat(caster, span_warning("DEBUG: [name] paradigm penalty [context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT]]."))
+		//if (context.debug)
+		//	to_chat(caster, span_warning("DEBUG: [name] paradigm penalty [context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT]]."))
 
 	if (matches_highest_sphere)
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT_SPHERE] = MAGICK_DIFF_UNIQUE_INSTRUMENT

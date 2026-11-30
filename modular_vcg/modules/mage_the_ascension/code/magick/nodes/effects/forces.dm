@@ -23,16 +23,16 @@
 	var/in_target = "in_target"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_origin = MAGICK_PORT_ORIGIN,
 		in_target = MAGICK_PORT_TARGET,
 	)
 
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE
+		out_act = MAGICK_PORT_TRIGGER
 	)
 
-/datum/rote_node/effect/fireball/execute(datum/magick_context/context)
+/datum/rote_node/effect/fireball/activate(datum/magick_context/context)
 
 	// Temporary - TODO: Add getting + consuming successes handling to base _effect.dm
 	var/successes = context.current_scope.successes
@@ -95,16 +95,16 @@
 	var/in_target = "in_target"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_origin = MAGICK_PORT_ORIGIN,
 		in_target = MAGICK_PORT_TARGET,
 	)
 
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE
+		out_act = MAGICK_PORT_TRIGGER
 	)
 
-/datum/rote_node/effect/lightningbolt/execute(datum/magick_context/context)
+/datum/rote_node/effect/lightningbolt/activate(datum/magick_context/context)
 	var/successes = context.current_scope.successes
 	if (!successes || successes < min_success_cost)
 		return
@@ -163,16 +163,16 @@
 	var/in_dir = "in_dir"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_origin = MAGICK_PORT_ORIGIN,
 		in_pattern = MAGICK_PORT_PATTERN(FALSE, null, FALSE),
 		in_dir = MAGICK_PORT_DIRECTION(TRUE, TRUE),
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 	)
 
-/datum/rote_node/effect/createfire/execute(datum/magick_context/context)
+/datum/rote_node/effect/createfire/activate(datum/magick_context/context)
 	var/available = context.current_scope.successes
 	if (!available)
 		return

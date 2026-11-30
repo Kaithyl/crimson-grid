@@ -4,11 +4,11 @@
 	var/in_message = "in_message"
 
 	inputs = alist(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_message = MAGICK_PORT_STRING_REQUIRED("Text", null, TRUE)
 	)
 	outputs = alist(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 	)
 
 /datum/rote_node/focus/verbal/perform(datum/magick_context/context)
