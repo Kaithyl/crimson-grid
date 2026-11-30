@@ -21,15 +21,15 @@
 	var/out_origin = "out_origin"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_target = MAGICK_PORT_TARGET,
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 		out_origin = alist("name" = "Origin", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_SINGLE),
 	)
 
-/datum/rote_node/effect/ranged_effect/execute(datum/magick_context/context)
+/datum/rote_node/effect/ranged_effect/activate(datum/magick_context/context)
 	var/datum/magick_value/target = context.get(in_target)
 	if (!target)
 		return
@@ -54,14 +54,14 @@
 	var/in_target = "in_target"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_target = MAGICK_PORT_TARGET,
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 	)
 
-/datum/rote_node/effect/teleport_self/execute(datum/magick_context/context)
+/datum/rote_node/effect/teleport_self/activate(datum/magick_context/context)
 	var/target = context.get_value(in_target)
 	if (!target)
 		return

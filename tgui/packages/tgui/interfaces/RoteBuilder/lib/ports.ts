@@ -6,7 +6,9 @@
    FLAG_NUMBER,
    FLAG_OBJ,
    FLAG_ORIGIN,
+   FLAG_PARENT_TYPES,
    FLAG_PATTERN,
+   FLAG_REQUIRED_FLAGS,
    FLAG_STRING,
    FLAG_STRING_OR_NUMBER,
    FLAG_TRIGGER,
@@ -18,26 +20,11 @@ import type { ExtendablePortGroup, NodeData, PortData, PortDir } from './types';
 // Any changes to this function should be reflected in
 // code\__DEFINES\~~crimson_defines\rote_builder\datatypes.dm\#define MAGICK_DATATYPES_VALID
 export const validLink = (output: PortData, input: PortData): boolean => {
-  // Trigger ports can only connect to each other
-  const outTrigger = output.type & FLAG_TRIGGER;
-  const inTrigger = input.type & FLAG_TRIGGER;
-  if (outTrigger || inTrigger) {
-    return outTrigger === inTrigger;
-  }
-  // A list input only accepts list outputs, and vice versa
-  if ((output.type & FLAG_LIST) !== (input.type & FLAG_LIST)) {
+  // Flags that require an exact match (origin, list) must be identical
+  if ((output.type & FLAG_REQUIRED_FLAGS) !== (input.type & FLAG_REQUIRED_FLAGS)) {
     return false;
   }
-  // String inputs accept any non-trigger value (it gets converted to text)
-  if (input.type & FLAG_STRING) {
-    return true;
-  }
-  // Atom subtypes can connect to the general ATOM flag but not to each other
-  const atomCheck = (output.type & ~input.type & FLAG_ATOM) === 0;
-  const isSubset = (output.type & ~input.type & ~FLAG_ATOM & ~FLAG_ORIGIN) === 0;
-  // Origin may go into targets, but targets cannot go into an origin
-  const originCheck = (input.type & FLAG_ORIGIN) === 0 || (output.type & FLAG_ORIGIN) !== 0;
-  return atomCheck && isSubset && originCheck;
+  return (input.type & ~output.type & FLAG_PARENT_TYPES) === 0;
 };
 export const isTriggerPort = (port: PortData) => (port.type & FLAG_TRIGGER) !== 0;
 export const isOptionalPort = (port: PortData) => !!port.optional;

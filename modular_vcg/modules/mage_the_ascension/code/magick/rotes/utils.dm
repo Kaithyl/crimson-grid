@@ -174,6 +174,7 @@
 		return list(null, "rote has no cast node")
 
 	// Build connections
+	var/list/trigger_out_used = list() // Used to enforce trigger port link number
 	for(var/list/connection in parsed["connections"])
 		if(!islist(connection))
 			return list(null, "connection is not a list: [json_encode(connection)]")
@@ -197,6 +198,13 @@
 
 		if(!MAGICK_DATATYPES_VALID(out_port_data["type"], in_port_data["type"]))
 			return list(null, "connection out_id '[out_id]' (port '[out_key]', '[out_port_data["name"]]', type [out_port_data["type"]]) -> in_id '[in_id]' (port '[in_key]', '[in_port_data["name"]]', type [in_port_data["type"]]) has incompatible port types")
+
+		// Trigger ports can only have one output
+		if(out_port_data["type"] & MAGICK_DATATYPE_TRIGGER)
+			var/out_slot = "[out_id]:[out_key]"
+			if(trigger_out_used[out_slot])
+				return list(null, "connection out_id '[out_id]' (port '[out_key]', '[out_port_data["name"]]') is an execution output that can only drive one line")
+			trigger_out_used[out_slot] = TRUE
 
 		connected_inputs[in_id] = TRUE
 		connected_ports["[in_id]:[in_key]"] = TRUE
@@ -357,9 +365,9 @@
 			trigger_roots += id
 		else
 			data_roots += id
-	var/list/execution_stack = list()
+	var/list/activation_list = list()
 	for(var/id in data_roots + trigger_roots)
-		execution_stack += list(ROTE_EXECUTION_DATA(id, null, 0))
+		activation_list += list(ROTE_EXECUTION_DATA(id, null, 0))
 
 	// Precompute port values from user input
 	for(var/id in known_ids)
@@ -379,12 +387,9 @@
 			prefill_ports(port_values, id, port_key, def, raw_values)
 
 	return list(alist(
-		"source_nodes" = source_nodes,
-		"execution_stack" = execution_stack,
-		"rote_graph" = rote_graph,
-		"rote_graph_reverse" = rote_graph_reverse,
+		"activation_list" = activation_list,
+		"rote_data" = new /datum/rote_data(rote_graph, rote_graph_reverse, node_data),
 		"port_values" = port_values,
-		"node_data" = node_data,
 		"spheres" = rote_spheres,
 		"highest_sphere" = highest_sphere,
 		"complexity" = complexity_sum,
@@ -392,16 +397,35 @@
 		"expected_quint_cost" = expected_quint_cost,
 	), null)
 
-// Returns appropriate type_flag for the value
+// Returns type_flag for the value
 /proc/magick_get_datatype(value)
 	if(islist(value))
-		. = MAGICK_DATATYPE_FLAG_LIST
-		// TODO: Probably needs a more robust system for enforcing or checking monotype lists
+		var/common_flags = null
+		var/type_union = 0
 		for(var/datum/magick_value/item in value)
-			. |= item.type_flags
-		// drop SINGLE flag
-		. &= ~MAGICK_DATATYPE_FLAG_SINGLE
-		return
+			type_union |= item.type_flags
+			if(common_flags == null)
+				common_flags = item.type_flags
+			else
+				common_flags &= item.type_flags
+		if(common_flags == null)
+			common_flags = 0
+
+		common_flags &= ~MAGICK_DATATYPE_FLAG_SINGLE
+
+
+		var/type_mask = MAGICK_DATATYPE_NUMBER | MAGICK_DATATYPE_STRING | MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_OBJ | MAGICK_DATATYPE_MOB | MAGICK_DATATYPE_PATTERN
+		if((common_flags & type_mask) == 0)
+			var/leaves = type_union & type_mask
+			if(leaves != 0)
+				if((leaves & ~MAGICK_DATATYPE_STRING_OR_NUMBER) == 0)
+					common_flags |= MAGICK_DATATYPE_STRING_OR_NUMBER
+				else if((leaves & ~MAGICK_DATATYPE_ATOM) == 0)
+					common_flags |= MAGICK_DATATYPE_ATOM
+				else
+					common_flags |= MAGICK_DATATYPE_ANY
+
+		return MAGICK_DATATYPE_FLAG_LIST | common_flags
 
 	if(isnum(value))
 		return MAGICK_DATATYPE_NUMBER | MAGICK_DATATYPE_FLAG_SINGLE

@@ -16,12 +16,12 @@
 	var/out_targets = "out_targets"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_radius = MAGICK_PORT_NUMBER_CLAMP_("Radius", 1, MAGICK_LINE_OF_SIGHT_DISTANCE, 5, TRUE),
 		in_target = MAGICK_PORT_TARGET,
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 		out_targets = alist("name" = "Targets (Mob)", "type" = MAGICK_DATATYPE_MOB | MAGICK_DATATYPE_FLAG_LIST),
 	)
 
@@ -29,7 +29,7 @@
 	. = ..()
 	desc = "Get all mobs within a maximum radius of [MAGICK_LINE_OF_SIGHT_DISTANCE] tiles from the target."
 
-/datum/rote_node/target_mobs/execute(datum/magick_context/context)
+/datum/rote_node/target_mobs/activate(datum/magick_context/context)
 	var/radius = context.get_value(in_radius)
 	var/target = context.get_value(in_target)
 
@@ -66,7 +66,7 @@
 
 	extendable_ports[in_string] = alist("min" = 1, "max" = ROTE_NODE_MAX_LIST_SIZE, "default" = 2)
 
-/datum/rote_node/concact_string/execute(datum/magick_context/context)
+/datum/rote_node/concact_string/activate(datum/magick_context/context)
 	var/result = ""
 	for (var/i = 0 to ROTE_NODE_MAX_LIST_SIZE)
 		var/port_id = in_string + num2text(i)
@@ -91,17 +91,17 @@
 	var/out_act_false = "out_act_false"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_value_a = alist("name" = "Value", "type" = MAGICK_DATATYPE_ANY),
 		in_value_b = alist("name" = "Value", "type" = MAGICK_DATATYPE_ANY),
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE, // This will always trigger regardless if function is true or false
+		out_act = MAGICK_PORT_TRIGGER, // This will always trigger regardless if function is true or false
 		out_act_true = alist("name" = "True", "type" = MAGICK_DATATYPE_TRIGGER),
 		out_act_false = alist("name" = "False", "type" = MAGICK_DATATYPE_TRIGGER),
 	)
 
-/datum/rote_node/equals/execute(datum/magick_context/context)
+/datum/rote_node/equals/activate(datum/magick_context/context)
 	var/value_a = context.get_value(in_value_a)
 	var/value_b = context.get_value(in_value_b)
 
@@ -125,7 +125,7 @@
 		out_dir = MAGICK_PORT_DIRECTION(FALSE, FALSE),
 	)
 
-/datum/rote_node/facing/execute(datum/magick_context/context)
+/datum/rote_node/facing/activate(datum/magick_context/context)
 	var/atom/target = context.get_value(in_target)
 	var/direction = target ? target.dir : 0
 	context.assign(out_dir, direction, MAGICK_DATATYPE_NUMBER | MAGICK_DATATYPE_FLAG_SINGLE)
@@ -139,7 +139,7 @@
 	var/datum/magick_port/input/in_list = MAGICK_PORT_TARGETS
 	var/datum/magick_port/output/out_num = MAGICK_PORT_NUMBER
 
-/datum/rote_node/effect/count/execute(datum/magick_context/context)
+/datum/rote_node/effect/count/activate(datum/magick_context/context)
 	var/list/targets = in_list.get_value(context)
 	out_num.assign(context, length(targets))*/
 
@@ -153,7 +153,7 @@
 	var/datum/magick_port/input/in_b = MAGICK_PORT_NUMBER
 	var/datum/magick_port/output/out_sum = MAGICK_PORT_NUMBER
 
-/datum/rote_node/effect/add/execute(datum/magick_context/context)
+/datum/rote_node/effect/add/activate(datum/magick_context/context)
 	var/a = context.get(in_a)
 	var/b = context.get(in_b)
 	context.assign(out_sum, a + b, MAGICK_DATATYPE_NUMBER | MAGICK_DATATYPE_FLAG_SINGLE)*/

@@ -9,16 +9,16 @@
 	var/out_target = "out_target"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_targets = MAGICK_PORT_TARGETS,
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 		out_act_loop = alist("name" = "Loop", "type" = MAGICK_DATATYPE_TRIGGER),
 		out_target = MAGICK_PORT_TARGET,
 	)
 
-/datum/rote_node/iterate_list/execute(datum/magick_context/context)
+/datum/rote_node/iterate_list/activate(datum/magick_context/context)
 	var/list/targets = context.get_value(in_targets)
 
 	for(var/i = 1 to min(length(targets), ROTE_FOR_LOOP_MAX_LIST))
@@ -54,7 +54,7 @@
 
 	extendable_ports[val_id] = alist("min" = 1, "max" = ROTE_NODE_MAX_LIST_SIZE, "default" = 3)
 
-/datum/rote_node/source/lists/execute(datum/magick_context/context)
+/datum/rote_node/source/lists/activate(datum/magick_context/context)
 	var/list/values = list()
 	for (var/port_key as anything in inputs)
 		var/value = context.get_value(port_key)
@@ -87,15 +87,15 @@
 	var/out_value = "out_value"
 
 	inputs = new(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_list = alist("name" = "List", "type" = MAGICK_DATATYPE_ANY | MAGICK_DATATYPE_FLAG_LIST),
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 		out_value = alist("name" = "Value", "type" = MAGICK_DATATYPE_ANY | MAGICK_DATATYPE_FLAG_SINGLE),
 	)
 
-/datum/rote_node/list_random_pick/execute(datum/magick_context/context)
+/datum/rote_node/list_random_pick/activate(datum/magick_context/context)
 	var/list/values = context.get_value(in_list)
 	if (!length(values))
 		return

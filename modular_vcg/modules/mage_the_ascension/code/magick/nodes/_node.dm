@@ -50,7 +50,7 @@ GLOBAL_LIST_INIT(rotebuilder_static_data, init_rotebuilder_static_data())
  *	Use context.get_value() or context.get() to get input port vars
  *	and context.assign() to fill output ports
  */
-/datum/rote_node/proc/execute(datum/magick_context/context)
+/datum/rote_node/proc/activate(datum/magick_context/context)
 	return
 
 /datum/rote_node/New()

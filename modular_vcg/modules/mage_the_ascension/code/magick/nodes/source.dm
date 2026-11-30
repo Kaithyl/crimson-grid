@@ -17,7 +17,7 @@
 	)
 
 // Resolves the target when execution reaches this node, or suspends the cast until the caster picks one
-/datum/rote_node/source/execute(datum/magick_context/context)
+/datum/rote_node/source/activate(datum/magick_context/context)
 	var/node_id = context.current_node_id
 	if (!isnull(context.read(node_id, out_value)))
 		return

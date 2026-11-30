@@ -10,7 +10,7 @@
 
 // Trigger
 
-#define MAGICK_PORT_ACTIVATE \
+#define MAGICK_PORT_TRIGGER \
 	alist("name" = "Activate", "type" = MAGICK_DATATYPE_TRIGGER)
 
 // Origin

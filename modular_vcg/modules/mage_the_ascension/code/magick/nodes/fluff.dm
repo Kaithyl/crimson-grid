@@ -6,14 +6,14 @@
 	var/in_message = "in_message"
 
 	inputs = alist(
-		in_act = MAGICK_PORT_ACTIVATE,
+		in_act = MAGICK_PORT_TRIGGER,
 		in_message = MAGICK_PORT_STRING_REQUIRED("Text", null, TRUE),
 	)
 	outputs = alist(
-		out_act = MAGICK_PORT_ACTIVATE,
+		out_act = MAGICK_PORT_TRIGGER,
 	)
 
-/datum/rote_node/say/execute(datum/magick_context/context)
+/datum/rote_node/say/activate(datum/magick_context/context)
 	var/mob/caster = context.caster
 	if (!caster)
 		return
