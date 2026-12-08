@@ -55,7 +55,7 @@
 		rote.cancel_cast()
 		return
 	var/node_id = rote.get_awaiting_target_node()
-	enable_text = span_notice(MAGICK_TARGET_ENABLE_TEXT(rote.rote_data?.get_node_label(node_id), rote.count_remaining_targets()))
+	enable_text = span_notice(MAGICK_TARGET_ENABLE_TEXT(rote.get_node_label(node_id), rote.count_remaining_targets()))
 	if (user.click_intercept == src)
 		to_chat(user, enable_text)
 		rote.show_target_previews(user, mouse_tracker?.given_turf || get_turf(user), mouse_tracker?.get_hovered_atom())
@@ -167,7 +167,7 @@
 
 	var/datum/magick_context/context = rote.active_context
 	var/node_id = rote.get_awaiting_target_node()
-	var/datum/rote_node/source/node = rote.rote_data?.get_node(node_id)
+	var/datum/rote_node/source/node = rote.get_node(node_id)
 	if (!istype(node))
 		rote.cancel_cast()
 		return FALSE

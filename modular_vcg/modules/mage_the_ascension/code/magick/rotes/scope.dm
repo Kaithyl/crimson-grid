@@ -42,3 +42,15 @@
 	var/datum/magick_scope/old = current_scope
 	current_scope = old.parent
 	old.parent = null
+
+// Get port value from the current scope first
+// if none, check each parent scope
+/datum/magick_context/proc/read(node_id, port)
+	RETURN_TYPE(/datum/magick_value)
+	var/datum/magick_scope/scope = current_scope
+	while (scope)
+		var/datum/magick_value/payload = scope.port_values[node_id]?[port]
+		if (!isnull(payload))
+			return payload
+		scope = scope.parent
+	return null

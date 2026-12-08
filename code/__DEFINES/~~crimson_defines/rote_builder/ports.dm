@@ -58,4 +58,4 @@
 
 // Direction
 #define MAGICK_PORT_DIRECTION(manual, optional) \
-	alist("name" = "Direction", "type" = MAGICK_DATATYPE_NUMBER | MAGICK_DATATYPE_FLAG_DIRECTION | MAGICK_DATATYPE_FLAG_SINGLE, "min_clamp" = 1, "max_clamp" = 11, "default_value" = MAGICK_DIRECTION_CASTER, "whitelist" = alist("North" = NORTH, "Northeast" = NORTHEAST, "East" = EAST, "Southeast" = SOUTHEAST, "South" = SOUTH, "Southwest" = SOUTHWEST, "West" = WEST, "Northwest" = NORTHWEST, "Caster" = MAGICK_DIRECTION_CASTER), "manual" = manual, "optional" = optional)
+	alist("name" = "Direction", "type" = MAGICK_DATATYPE_NUMBER | MAGICK_DATATYPE_FLAG_DIRECTION | MAGICK_DATATYPE_FLAG_SINGLE, "min_clamp" = 1, "max_clamp" = 11, "default_value" = MAGICK_DIRECTION_CASTER, "whitelist" = alist("North" = NORTH, "Northeast" = NORTHEAST, "East" = EAST, "Southeast" = SOUTHEAST, "South" = SOUTH, "Southwest" = SOUTHWEST, "West" = WEST, "Northwest" = NORTHWEST, "Caster" = MAGICK_DIRECTION_CASTER), "manual" = manual, "optional" = optional, "promise" = "caster_dir")

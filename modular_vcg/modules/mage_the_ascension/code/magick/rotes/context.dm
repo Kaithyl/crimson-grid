@@ -44,7 +44,7 @@
 // returns the global singleton for a node
 /datum/magick_context/proc/get_node(node_id = current_node_id)
 	RETURN_TYPE(/datum/rote_node)
-	return rote_data?.get_node(node_id)
+	return rote?.get_node(node_id)
 
 // helper function for getting the port definition
 /datum/magick_context/proc/get_port(port)
@@ -141,14 +141,14 @@
 
 	// activating trigger port immediately sends signal to children
 	if ((def["type"] & MAGICK_DATATYPE_TRIGGER) && payload.value)
-		rote_data?.for_each_edge(current_node_id, port, CALLBACK(src, PROC_REF(activate_trigger_edge)))
-
-/datum/magick_context/proc/activate_trigger_edge(in_port, child_id)
-	var/datum/rote_node/child = get_node(child_id)
-	var/alist/in_def = child?.inputs?[in_port]
-	if (in_def == null)
-		return
-	enqueue_stack(child_id, current_scope.successes)
+		for (var/list/tuple as anything in rote?.get_port_edges(current_node_id, port))
+			var/in_port = tuple[2]
+			var/child_id = tuple[3]
+			var/datum/rote_node/child = get_node(child_id)
+			var/alist/in_def = child?.inputs?[in_port]
+			if (in_def == null)
+				continue
+			enqueue_stack(child_id, current_scope.successes)
 
 /datum/rote_node/proc/debug(datum/magick_context/context)
 	to_chat(context.caster, span_info("DEBUG: --- [name] ([type]) ---"))

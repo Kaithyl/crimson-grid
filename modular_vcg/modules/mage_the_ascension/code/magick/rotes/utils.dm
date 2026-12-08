@@ -113,14 +113,14 @@
 		var/list/node_def = nodes[type_index]
 		types_by_id[id] = node_def
 
-		// Check if per-type max nodes
+		// check if node count meets max per type
 		var/max_nodes = node_def["max_nodes"]
 		if(max_nodes)
 			if((type_counts[node_def["type"]] || 0) >= max_nodes)
 				return list(null, "node #[node_count] (id '[id]') exceeds max_nodes [max_nodes] for node '[node_def["name"]]'")
 			type_counts[node_def["type"]] = (type_counts[node_def["type"]] || 0) + 1
 
-		// Check sphere requirements
+		// check sphere requirements
 		var/list/options = node_def["spheres"]
 		if(options)
 			var/sphere_index = isnum(node["sphere_index"]) ? round(node["sphere_index"]) : text2num("[node["sphere_index"]]")
@@ -140,13 +140,13 @@
 					rote_spheres[sphere] = level
 				highest_sphere = max(highest_sphere, level)
 
-		// Resolve the node singleton
+		// resolve node singletons
 		var/node_type = text2path(node_def["type"])
 		var/datum/rote_node/node_singleton = GLOB.rote_nodes[node_type]
 		if(!node_singleton)
 			return list(null, "node #[node_count] (id '[id]') has unknown node type '[node_def["type"]]'")
 
-		// Build per-node data
+		// set per-node data
 		var/datum/rote_node_data/node_data_entry = new()
 		node_data_entry.node = node_singleton
 		if(node["port_values"])
@@ -173,7 +173,7 @@
 	if(!cast_count)
 		return list(null, "rote has no cast node")
 
-	// Build connections
+	// build connections
 	var/list/trigger_out_used = list() // Used to enforce trigger port link number
 	for(var/list/connection in parsed["connections"])
 		if(!islist(connection))
@@ -199,7 +199,7 @@
 		if(!MAGICK_DATATYPES_VALID(out_port_data["type"], in_port_data["type"]))
 			return list(null, "connection out_id '[out_id]' (port '[out_key]', '[out_port_data["name"]]', type [out_port_data["type"]]) -> in_id '[in_id]' (port '[in_key]', '[in_port_data["name"]]', type [in_port_data["type"]]) has incompatible port types")
 
-		// Trigger ports can only have one output
+		// trigger ports can only have one output
 		if(out_port_data["type"] & MAGICK_DATATYPE_TRIGGER)
 			var/out_slot = "[out_id]:[out_key]"
 			if(trigger_out_used[out_slot])
@@ -209,7 +209,7 @@
 		connected_inputs[in_id] = TRUE
 		connected_ports["[in_id]:[in_key]"] = TRUE
 
-		// Build the effect graph dictionary
+		// build effect graph dict
 		if(!rote_graph[out_id])
 			rote_graph[out_id] = alist()
 		if(!rote_graph[out_id][out_key])
@@ -222,7 +222,7 @@
 			rote_graph_reverse[in_id][in_key] = list()
 		rote_graph_reverse[in_id][in_key] += list(list(out_key, in_key, out_id))
 
-	// Root nodes are nodes with no parents whose ports are all filled
+	// get root nodes
 	for(var/id in known_ids)
 		if(connected_inputs[id])
 			continue
@@ -233,7 +233,7 @@
 	if(!length(source_nodes))
 		return list(null, "rote has no source nodes")
 
-	// Check for islands
+	// check for islands
 	for(var/id in known_ids)
 		if(connected_inputs[id])
 			continue
@@ -253,8 +253,8 @@
 		if(has_required_input)
 			return list(null, "node '[id]' ('[node_def["name"]]') is unreachable but has required inputs")
 
-	// Every required input port must be wired or given a value
-	// Logic should mirror RoteBuilder/lib/validator.ts/validateRote()
+	// every required input port must be connected or given a value
+	// any changes should be mirrored in RoteBuilder/lib/validator.ts/validateRote()
 	for(var/id in known_ids)
 		var/datum/rote_node/node_singleton = node_instances[id]
 		var/alist/input_defs = node_singleton?.inputs
@@ -266,19 +266,19 @@
 				continue
 			if(port_def["type"] & MAGICK_DATATYPE_TRIGGER)
 				continue
-			// A port with a default value or marked optional is not required
+			// has default value
 			if(!isnull(port_def["default_value"]) || port_def["optional"])
 				continue
-			// Wired
+			// is wired
 			if(connected_ports["[id]:[port_key]"])
 				continue
-			// Player inputted value from the rote builder
+			// has player input value
 			if(!isnull(raw_port_values[id]?["port_[port_key]"]))
 				continue
 			var/list/node_def = types_by_id[id]
 			return list(null, "node '[id]' ('[node_def["name"]]') is missing a required value for input '[port_def["name"]]'")
 
-	// Foci reached after the arete roll are skipped and provide no complexity cap
+	// foci after arete roll are skipped and provide no complexity
 	var/list/skipped_foci = list()
 	var/cast_id
 	for(var/id in known_ids)
@@ -309,7 +309,7 @@
 			if(def["tags"] & MAGICK_TAG_FOCI)
 				skipped_foci[id] = TRUE
 
-	// Extended casting requires at least one focus in the foci chain
+	// extended casting requires at least one focus in the foci chain
 	if(cast_id)
 		var/has_extend_value = !isnull(raw_port_values[cast_id]?["port_in_succ"])
 		var/has_extend_connection = connected_ports["[cast_id]:in_succ"]
@@ -339,7 +339,7 @@
 			if(!has_foci)
 				return list(null, "cast node '[cast_id]' is set to cast as extended but has no foci")
 
-	// Count actual complexity cap
+	// count true complexity cap
 	var/max_complexity_sum = 0
 	var/list/capped_types = list()
 	for(var/id in known_ids)
@@ -356,7 +356,7 @@
 	if(complexity_sum > max_complexity_sum)
 		return list(null, "rote complexity [complexity_sum] exceeds the maximum complexity [max_complexity_sum]")
 
-	// Precompute the initial execution stack
+	// precompute initial execution stack
 	var/list/data_roots = list()
 	var/list/trigger_roots = list()
 	for(var/id in source_nodes)
@@ -369,7 +369,7 @@
 	for(var/id in data_roots + trigger_roots)
 		activation_list += list(ROTE_EXECUTION_DATA(id, null, 0))
 
-	// Precompute port values from user input
+	// precompute port values from user input
 	for(var/id in known_ids)
 		var/datum/rote_node/node = node_instances[id]
 		if(!node)
@@ -388,7 +388,9 @@
 
 	return list(alist(
 		"activation_list" = activation_list,
-		"rote_data" = new /datum/rote_data(rote_graph, rote_graph_reverse, node_data),
+		"rote_graph" = rote_graph,
+		"rote_graph_reverse" = rote_graph_reverse,
+		"node_data" = node_data,
 		"port_values" = port_values,
 		"spheres" = rote_spheres,
 		"highest_sphere" = highest_sphere,

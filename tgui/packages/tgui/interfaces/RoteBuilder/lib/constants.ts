@@ -24,15 +24,17 @@ export const FLAG_OBJ = (1 << 6) | FLAG_ATOM;
 export const FLAG_MOB = (1 << 7) | FLAG_ATOM;
 export const FLAG_PATTERN = (1 << 8) | FLAG_ANY;
 
-export const FLAG_PARENT_TYPES = FLAG_STRING_OR_NUMBER | FLAG_ATOM | FLAG_PATTERN;
+export const FLAG_DIRECTION = 1 << 19;
+export const FLAG_ORIGIN = 1 << 20;
+export const FLAG_SINGLE_OR_LIST = 1 << 21;
+export const FLAG_SINGLE = (1 << 22) | FLAG_SINGLE_OR_LIST;
+export const FLAG_LIST = (1 << 23) | FLAG_SINGLE_OR_LIST;
 
-export const FLAG_DIRECTION = 1 << 20;
-export const FLAG_ORIGIN = 1 << 21;
-export const FLAG_SINGLE = 1 << 22;
-export const FLAG_LIST = 1 << 23;
+export const FLAG_PARENT_TYPES =
+  FLAG_STRING_OR_NUMBER | FLAG_ATOM | FLAG_PATTERN | FLAG_SINGLE_OR_LIST;
 
 // Flags that require an exact match
-export const FLAG_REQUIRED_FLAGS = FLAG_ORIGIN | FLAG_LIST;
+export const FLAG_REQUIRED_FLAGS = FLAG_ORIGIN;
 
 // UI Constants
 export const GRID_SIZE = 900;

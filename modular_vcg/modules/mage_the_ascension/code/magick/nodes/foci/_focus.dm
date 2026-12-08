@@ -114,7 +114,7 @@
 		to_chat(caster, span_warning("DEBUG: [name] difficulty_mods [mods_text]"))
 
 	var/datum/storyteller_roll/arete/arete = new()
-	arete.bumper_text = "Arete - [mage_splat.active_rote?.name || name]"
+	//arete.bumper_text = "Arete - [mage_splat.active_rote?.name || name]"
 	arete.difficulty = highest_level + 3 + difficulty_mod
 	var/successes = arete.st_roll(caster, caster)
 

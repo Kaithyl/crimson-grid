@@ -9,6 +9,8 @@
    FLAG_PARENT_TYPES,
    FLAG_PATTERN,
    FLAG_REQUIRED_FLAGS,
+   FLAG_SINGLE,
+   FLAG_SINGLE_OR_LIST,
    FLAG_STRING,
    FLAG_STRING_OR_NUMBER,
    FLAG_TRIGGER,
@@ -20,7 +22,6 @@ import type { ExtendablePortGroup, NodeData, PortData, PortDir } from './types';
 // Any changes to this function should be reflected in
 // code\__DEFINES\~~crimson_defines\rote_builder\datatypes.dm\#define MAGICK_DATATYPES_VALID
 export const validLink = (output: PortData, input: PortData): boolean => {
-  // Flags that require an exact match (origin, list) must be identical
   if ((output.type & FLAG_REQUIRED_FLAGS) !== (input.type & FLAG_REQUIRED_FLAGS)) {
     return false;
   }
@@ -31,7 +32,13 @@ export const isOptionalPort = (port: PortData) => !!port.optional;
 export const isPrimaryActivatePort = (port: PortData) => PRIMARY_ACTIVATE_KEYS.includes(port.id);
 export const isNumberPort = (port: PortData) => (port.type & FLAG_NUMBER) !== 0;
 export const isStringPort = (port: PortData) => (port.type & FLAG_STRING) !== 0;
-export const isListPort = (port: PortData) => (port.type & FLAG_LIST) !== 0;
+export const isSinglePort = (port: PortData) => (port.type & FLAG_SINGLE) === FLAG_SINGLE;
+export const isListPort = (port: PortData) => (port.type & FLAG_LIST) === FLAG_LIST;
+// Accepts either a single value or a list
+export const isSingleOrListPort = (port: PortData) =>
+  (port.type & FLAG_SINGLE_OR_LIST) === FLAG_SINGLE_OR_LIST &&
+  !isSinglePort(port) &&
+  !isListPort(port);
 export const isOriginPort = (port: PortData) => (port.type & FLAG_ORIGIN) !== 0;
 export const isPatternPort = (port: PortData) => (port.type & FLAG_PATTERN) !== 0;
 
@@ -69,9 +76,6 @@ export const portTypeLabel = (port: PortData): string => {
     return 'signal';
   }
   const parts: string[] = [];
-  if (type & FLAG_LIST) {
-    parts.push('list');
-  }
   if ((type & FLAG_ANY) === FLAG_ANY) {
     parts.push('any');
   } else {
@@ -99,7 +103,19 @@ export const portTypeLabel = (port: PortData): string => {
     }
   }
 
-  return parts.length ? parts.join(' | ') : 'any';
+  let label = parts.length ? parts.join(' | ') : 'any';
+
+  // Single/list qualifier: list ports append "| list", either ports append "(s)",
+  // single ports show nothing. ANY ports are left unqualified.
+  if ((type & FLAG_ANY) !== FLAG_ANY) {
+    if (isListPort(port)) {
+      label += ' | list';
+    } else if (isSingleOrListPort(port)) {
+      label += '(s)';
+    }
+  }
+
+  return label;
 };
 
 export const portsOf = (node: NodeData, dir: PortDir): PortData[] =>

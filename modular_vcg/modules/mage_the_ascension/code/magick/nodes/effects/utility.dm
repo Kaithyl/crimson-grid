@@ -1,3 +1,98 @@
+// Target turfs
+
+/datum/rote_node/target_turfs
+	name = "AOE Target (Turfs)"
+	desc = "Get all turfs from a provided Pattern."
+	tags = MAGICK_TAG_DATA
+
+	var/in_target = "in_target"
+	var/in_pattern = "in_pattern"
+	var/in_dir = "in_dir"
+	var/out_turfs = "out_turfs"
+
+	inputs = new(
+		in_act = MAGICK_PORT_TRIGGER,
+		in_target = MAGICK_PORT_TARGET,
+		in_pattern = MAGICK_PORT_PATTERN(FALSE, null, FALSE),
+		in_dir = MAGICK_PORT_DIRECTION(TRUE, TRUE),
+	)
+	outputs = new(
+		out_act = MAGICK_PORT_TRIGGER,
+		out_turfs = alist("name" = "Turfs", "type" = MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_LIST),
+	)
+
+/datum/rote_node/target_turfs/activate(datum/magick_context/context)
+	var/atom/target = context.get_value(in_target)
+	var/list/pattern = context.get_value(in_pattern)
+
+	if (!target || !islist(pattern) || !length(pattern))
+		context.assign(out_turfs, list(), MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_LIST)
+		context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+		return
+
+	var/turf/origin_turf = get_turf(target)
+	if (!origin_turf)
+		context.assign(out_turfs, list(), MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_LIST)
+		context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+		return
+
+	var/direction = context.get_value(in_dir)
+	var/list/rotated = rotate_pattern(pattern, direction)
+
+	var/list/turfs = list()
+	for (var/list/offset in rotated)
+		var/turf/selected = locate(origin_turf.x + offset[1], origin_turf.y + offset[2], origin_turf.z)
+		if (selected)
+			turfs += new /datum/magick_value(selected)
+
+	context.assign(out_turfs, turfs, MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_LIST)
+	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+
+// Target turfs (origin)
+
+/datum/rote_node/target_turfs_origin
+	name = "AOE Target (Turfs, Origin)"
+	desc = "Get all origin turfs from a provided Pattern."
+	tags = MAGICK_TAG_DATA
+
+	var/in_target = "in_target"
+	var/in_pattern = "in_pattern"
+	var/out_turfs = "out_turfs"
+
+	inputs = new(
+		in_act = MAGICK_PORT_TRIGGER,
+		in_target = MAGICK_PORT_ORIGIN,
+		in_pattern = MAGICK_PORT_PATTERN(FALSE, null, FALSE),
+	)
+	outputs = new(
+		out_act = MAGICK_PORT_TRIGGER,
+		out_turfs = alist("name" = "Turfs (Origin)", "type" = MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_LIST),
+	)
+
+/datum/rote_node/target_turfs_origin/activate(datum/magick_context/context)
+	var/atom/target = context.get_value(in_target)
+	var/list/pattern = context.get_value(in_pattern)
+
+	if (!target || !islist(pattern) || !length(pattern))
+		context.assign(out_turfs, list(), MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_LIST)
+		context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+		return
+
+	var/turf/origin_turf = get_turf(target)
+	if (!origin_turf)
+		context.assign(out_turfs, list(), MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_LIST)
+		context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+		return
+
+	var/list/turfs = list()
+	for (var/list/offset in pattern)
+		var/turf/selected = locate(origin_turf.x + offset[1], origin_turf.y + offset[2], origin_turf.z)
+		if (selected)
+			turfs += new /datum/magick_value(selected, MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_SINGLE)
+
+	context.assign(out_turfs, turfs, MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_LIST)
+	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+
 // Target mobs
 
 /datum/rote_node/target_mobs

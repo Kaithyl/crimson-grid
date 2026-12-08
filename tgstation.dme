@@ -8455,6 +8455,7 @@
 #include "modular_vcg\modules\mage_the_ascension\code\magick\rotes\context.dm"
 #include "modular_vcg\modules\mage_the_ascension\code\magick\rotes\execution.dm"
 #include "modular_vcg\modules\mage_the_ascension\code\magick\rotes\rote.dm"
+#include "modular_vcg\modules\mage_the_ascension\code\magick\rotes\rote_data.dm"
 #include "modular_vcg\modules\mage_the_ascension\code\magick\rotes\scope.dm"
 #include "modular_vcg\modules\mage_the_ascension\code\magick\rotes\utils.dm"
 #include "modular_vcg\modules\mage_the_ascension\code\preferences\mage_faction_pref.dm"

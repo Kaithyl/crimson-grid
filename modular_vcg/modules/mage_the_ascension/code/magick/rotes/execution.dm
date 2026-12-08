@@ -1,19 +1,17 @@
 // partial implementation of context vars are split between context.dm, execution.dm and scope.dm
 /datum/magick_context
-	/*
-	 *	Vars that are copied from /datum/magick_rote
+	var/datum/magick_rote/rote
+
+	/*  Execution stack that determines order of node activations
+	 *	ROTE_EXECUTION_DATA = list<alist<"id" = node_id, "scope" = magick_scope, "success" = successes allocated>>
+	 *
+	 *	Execution signals are breadth-first and go to the back
+	 *	Data updates are depth-first and go to the front
 	 */
 	var/list/activation_list = new()
 	var/alist/port_values
 
-	/*
-	 *	Direct ref to compiled rote from the /datum/magick_rote
-	 */
-	var/datum/rote_data/rote_data
-
-	/*
-	 *	State-tracking vars
-	 */
+	// State-tracking vars
 	var/current_node_id
 
 	var/has_consumed_successes = FALSE
@@ -41,49 +39,35 @@
 	activation_list.Cut(1, 2)
 	return task
 
-// Get port value from the current scope first
-// if none, check each parent scope
-/datum/magick_context/proc/read(node_id, port)
-	RETURN_TYPE(/datum/magick_value)
-	var/datum/magick_scope/scope = current_scope
-	while (scope)
-		var/datum/magick_value/payload = scope.port_values[node_id]?[port]
-		if (!isnull(payload))
-			return payload
-		scope = scope.parent
-	return null
-
 /datum/magick_context/proc/push_outputs(node_id)
 	var/datum/rote_node/node = get_node(node_id)
 	// alist<child_id, TRUE = back of queue / FALSE = front of queue>
 	var/alist/queued = alist()
-	rote_data?.for_each_port(node_id, CALLBACK(src, PROC_REF(push_output_port), node_id, node, queued))
+	for (var/out_port as anything in rote?.get_edges(node_id))
+		var/alist/out_def = node?.outputs?[out_port]
+		// Trigger ports are activated manually
+		if (out_def != null && (out_def["type"] & MAGICK_DATATYPE_TRIGGER))
+			continue
+		var/datum/magick_value/payload = read(node_id, out_port)
+		if (isnull(payload))
+			continue
+		for (var/list/tuple as anything in rote?.get_port_edges(node_id, out_port))
+			var/in_port = tuple[2]
+			var/child_id = tuple[3]
+			var/datum/rote_node/child = get_node(child_id)
+			var/alist/in_def = child?.inputs?[in_port]
+			if (in_def == null)
+				continue
+			current_node_id = child_id
+			assign(in_port, payload)
+			// Nodes that require activation are only queued when pulsed
+			if (child.in_act in child.required_inputs)
+				continue
+			if (!(child_id in queued))
+				queued[child_id] = FALSE
 	current_node_id = node_id
 	for (var/child_id as anything in queued)
 		push_stack(child_id, current_scope.successes)
-
-/datum/magick_context/proc/push_output_port(out_port, node_id, datum/rote_node/node, queued)
-	var/alist/out_def = node?.outputs?[out_port]
-	// Trigger ports are activated manually
-	if (out_def != null && (out_def["type"] & MAGICK_DATATYPE_TRIGGER))
-		return
-	var/datum/magick_value/payload = read(node_id, out_port)
-	if (isnull(payload))
-		return
-	rote_data?.for_each_edge(node_id, out_port, CALLBACK(src, PROC_REF(push_output_edge), payload, queued))
-
-/datum/magick_context/proc/push_output_edge(in_port, child_id, payload, queued)
-	var/datum/rote_node/child = get_node(child_id)
-	var/alist/in_def = child?.inputs?[in_port]
-	if (in_def == null)
-		return
-	current_node_id = child_id
-	assign(in_port, payload)
-	// Nodes that require activation are only queued when pulsed
-	if (child.in_act in child.required_inputs)
-		return
-	if (!(child_id in queued))
-		queued[child_id] = FALSE
 
 /datum/magick_rote/proc/cast(datum/magick_context/context)
 	for (var/steps = 0 to ROTE_MAX_TRAVERSAL)
@@ -113,3 +97,35 @@
 
 		context.push_outputs(node_id)
 
+/datum/magick_rote/proc/resume_cast(datum/magick_context/context)
+	context.status = ROTE_NOT_INTERRUPTED
+	cast(context)
+
+	if (context.status == ROTE_AWAITING_TARGET && active_context == context)
+		action?.begin_targeting(context)
+		return FALSE
+
+	return finish_cast(context)
+
+/datum/magick_rote/proc/cancel_cast()
+	if (!ROTE_IS_CASTING(src))
+		return
+	var/datum/magick_context/context = active_context
+	var/was_awaiting = context.status == ROTE_AWAITING_TARGET
+	context.status = ROTE_INTERRUPT_CANCEL
+	if (was_awaiting)
+		action?.stop_targeting()
+		finish_cast(context)
+
+/datum/magick_rote/proc/finish_cast(datum/magick_context/context)
+	// TEMP - The spell counts as cast once arete has been rolled
+	if (active_context == context)
+		active_context = null
+	var/datum/splat/mage/mage_splat = context.mage_splat
+	if (mage_splat?.active_rote == src)
+		mage_splat.set_active_rote(null)
+	action?.build_all_button_icons(UPDATE_BUTTON_OVERLAY | UPDATE_BUTTON_STATUS)
+
+	if (context.status != ROTE_NOT_INTERRUPTED)
+		return FALSE
+	return TRUE

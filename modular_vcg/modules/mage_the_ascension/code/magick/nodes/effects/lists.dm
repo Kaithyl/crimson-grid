@@ -1,34 +1,4 @@
-/datum/rote_node/iterate_list
-	name = "Iterate (List)"
-	desc = "Perform a for each loop over a list of targets."
-	tags = MAGICK_TAG_DATA
-	max_nodes = 1
-
-	var/in_targets = "in_targets"
-	var/out_act_loop = "out_act_loop"
-	var/out_target = "out_target"
-
-	inputs = new(
-		in_act = MAGICK_PORT_TRIGGER,
-		in_targets = MAGICK_PORT_TARGETS,
-	)
-	outputs = new(
-		out_act = MAGICK_PORT_TRIGGER,
-		out_act_loop = alist("name" = "Loop", "type" = MAGICK_DATATYPE_TRIGGER),
-		out_target = MAGICK_PORT_TARGET,
-	)
-
-/datum/rote_node/iterate_list/activate(datum/magick_context/context)
-	var/list/targets = context.get_value(in_targets)
-
-	for(var/i = 1 to min(length(targets), ROTE_FOR_LOOP_MAX_LIST))
-		// Briefly enter a new execution scope and pass port values to it
-		context.push_scope()
-		context.assign(out_target, targets[i])
-		context.assign(out_act_loop, TRUE, MAGICK_DATATYPE_TRIGGER)
-		context.pop_scope()
-
-	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+// List
 
 /datum/rote_node/source/lists/
 	abstract_type = /datum/rote_node/source/lists/
@@ -75,6 +45,104 @@
 	outputs = new(
 		out_list = alist("name" = "Text", "type" = MAGICK_DATATYPE_STRING | MAGICK_DATATYPE_FLAG_LIST),
 	)
+
+// Iteration
+
+/datum/rote_node/iterate_list
+	name = "Iterate (List)"
+	desc = "Perform a for each loop over a list of targets."
+	tags = MAGICK_TAG_DATA
+	max_nodes = 1
+
+	var/in_targets = "in_targets"
+	var/out_act_loop = "out_act_loop"
+	var/out_target = "out_target"
+
+	inputs = new(
+		in_act = MAGICK_PORT_TRIGGER,
+		in_targets = MAGICK_PORT_TARGETS,
+	)
+	outputs = new(
+		out_act = MAGICK_PORT_TRIGGER,
+		out_act_loop = alist("name" = "Loop", "type" = MAGICK_DATATYPE_TRIGGER),
+		out_target = MAGICK_PORT_TARGET,
+	)
+
+/datum/rote_node/iterate_list/activate(datum/magick_context/context)
+	var/list/targets = context.get_value(in_targets)
+
+	for(var/i = 1 to min(length(targets), ROTE_FOR_LOOP_MAX_LIST))
+		// Briefly enter a new execution scope and pass port values to it
+		context.push_scope()
+		context.assign(out_target, targets[i])
+		context.assign(out_act_loop, TRUE, MAGICK_DATATYPE_TRIGGER)
+		context.pop_scope()
+
+	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+
+// List Atom add
+
+/datum/rote_node/list_atom_add
+	name = "Add to List (Atom)"
+	desc = "Add an Atom to a list of Atoms."
+	tags = MAGICK_TAG_DATA
+
+	var/in_list = "in_list"
+	var/in_atom = "in_atom"
+	var/out_list = "out_list"
+
+	inputs = new(
+		in_act = MAGICK_PORT_TRIGGER,
+		in_list = alist("name" = "List", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_LIST),
+		in_atom = MAGICK_PORT_TARGET,
+	)
+	outputs = new(
+		out_act = MAGICK_PORT_TRIGGER,
+		out_list = alist("name" = "List", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_LIST),
+	)
+
+/datum/rote_node/list_atom_add/activate(datum/magick_context/context)
+	var/list/atoms = context.get_value(in_list)
+	var/datum/magick_value/atom_value = context.get(in_atom)
+
+	var/list/result = islist(atoms) ? atoms.Copy() : list()
+	if (atom_value)
+		result += atom_value
+
+	context.assign(out_list, result, MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_LIST)
+	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+
+// List Atom add origin
+
+/datum/rote_node/list_atom_add_origin
+	name = "Add to List (Atom, Origin)"
+	desc = "Add an origin Atom to a list of origin Atoms."
+	tags = MAGICK_TAG_DATA
+
+	var/in_list = "in_list"
+	var/in_atom = "in_atom"
+	var/out_list = "out_list"
+
+	inputs = new(
+		in_act = MAGICK_PORT_TRIGGER,
+		in_list = alist("name" = "List", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_LIST),
+		in_atom = MAGICK_PORT_ORIGIN,
+	)
+	outputs = new(
+		out_act = MAGICK_PORT_TRIGGER,
+		out_list = alist("name" = "List", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_LIST),
+	)
+
+/datum/rote_node/list_atom_add_origin/activate(datum/magick_context/context)
+	var/list/atoms = context.get_value(in_list)
+	var/datum/magick_value/atom_value = context.get(in_atom)
+
+	var/list/result = islist(atoms) ? atoms.Copy() : list()
+	if (atom_value)
+		result += atom_value
+
+	context.assign(out_list, result, MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_ORIGIN | MAGICK_DATATYPE_FLAG_LIST)
+	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
 // List random pick
 
