@@ -48,11 +48,12 @@
 
 // Iteration
 
-/datum/rote_node/iterate_list
+/datum/rote_node/effect/iterate_list
 	name = "Iterate (List)"
 	desc = "Perform a for each loop over a list of targets."
 	tags = MAGICK_TAG_DATA
 	max_nodes = 1
+	can_add_success = TRUE
 
 	var/in_targets = "in_targets"
 	var/out_act_loop = "out_act_loop"
@@ -68,16 +69,33 @@
 		out_target = MAGICK_PORT_TARGET,
 	)
 
-/datum/rote_node/iterate_list/activate(datum/magick_context/context)
+/datum/rote_node/effect/iterate_list/activate(datum/magick_context/context)
 	var/list/targets = context.get_value(in_targets)
+	if (!length(targets))
+		context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+		return
 
-	for(var/i = 1 to min(length(targets), ROTE_FOR_LOOP_MAX_LIST))
+	var/datum/magick_scope/parent_scope = context.current_scope
+	var/datum/rote_node_data/data = context.get_node_data()
+
+	var/split_amount = parent_scope.successes
+	if (!isnull(data?.max_success) && data.max_success > 0)
+		split_amount = min(split_amount, data.max_success)
+
+	var/count = min(length(targets), ROTE_FOR_LOOP_MAX_LIST)
+	var/base = split_amount / count
+	var/remainder = split_amount % count
+
+	for(var/i = 1 to count)
 		// Briefly enter a new execution scope and pass port values to it
 		context.push_scope()
+		var/datum/magick_scope/child = context.current_scope
+		child.successes = base + (i <= remainder ? 1 : 0)
 		context.assign(out_target, targets[i])
 		context.assign(out_act_loop, TRUE, MAGICK_DATATYPE_TRIGGER)
 		context.pop_scope()
 
+	parent_scope.successes -= split_amount
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
 // List Atom add

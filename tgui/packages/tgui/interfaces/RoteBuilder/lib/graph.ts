@@ -31,7 +31,7 @@ export type RoteStats = {
 
 export const DEFAULT_SETTINGS: NodeSettings = {
   label: '',
-  success_percentage: 0,
+  // success_percentage: 0,
   min_success: 0,
   max_success: 0,
   sphere_index: 0,
@@ -296,16 +296,61 @@ export const skippedEffects = (graph: RoteGraph): Set<string> => {
   return skipped;
 };
 
+// Find graph path with the highest complexity cost
+export const maxPathComplexity = (graph: RoteGraph): number => {
+  const children = new Map<string, string[]>();
+  const hasIncoming = new Set<string>();
+  for (const wire of graph.wires) {
+    if (!graph.nodes[wire.outNode] || !graph.nodes[wire.inNode]) {
+      continue;
+    }
+    const list = children.get(wire.outNode);
+    if (list) {
+      list.push(wire.inNode);
+    } else {
+      children.set(wire.outNode, [wire.inNode]);
+    }
+    hasIncoming.add(wire.inNode);
+  }
+  const memo = new Map<string, number>();
+  const visiting = new Set<string>();
+  const cost = (id: string): number => {
+    const cached = memo.get(id);
+    if (cached !== undefined) {
+      return cached;
+    }
+    if (visiting.has(id)) {
+      // Cycle guard
+      return 0;
+    }
+    visiting.add(id);
+    const self = graph.nodes[id]?.node.complexity ?? 0;
+    let best = 0;
+    for (const child of children.get(id) ?? []) {
+      best = Math.max(best, cost(child));
+    }
+    visiting.delete(id);
+    const total = self + best;
+    memo.set(id, total);
+    return total;
+  };
+  let max = 0;
+  for (const id of graph.order) {
+    if (!hasIncoming.has(id)) {
+      max = Math.max(max, cost(id));
+    }
+  }
+  return max;
+};
+
 export const getStats = (graph: RoteGraph): RoteStats => {
   const nodes: Record<string, number> = {};
   const skipped = skippedFoci(graph);
   // Each foci type only contributes its complexity cap once
   const cappedTypes = new Set<string>();
-  let complexity = 0;
   let maxComplexity = 0;
   for (const id of graph.order) {
     const { node } = graph.nodes[id];
-    complexity += node.complexity ?? 0;
     if ((node.tags & TAG_FOCI) !== 0 && !skipped.has(id) && !cappedTypes.has(node.type)) {
       cappedTypes.add(node.type);
       maxComplexity += node.complexity_cap ?? 0;
@@ -314,7 +359,7 @@ export const getStats = (graph: RoteGraph): RoteStats => {
   }
   return {
     node_count: graph.order.length,
-    complexity,
+    complexity: maxPathComplexity(graph),
     max_complexity: maxComplexity,
     nodes,
   };

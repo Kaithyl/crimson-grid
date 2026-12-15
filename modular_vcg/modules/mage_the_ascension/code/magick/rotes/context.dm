@@ -1,13 +1,15 @@
 /// Container for important global values per spell
 /// A new context is initialized per cast
-/// partial implementation of context vars are split between context.dm, execution.dm and scope.dm
-
+/// Partial implementation of context vars are split between context.dm, execution.dm and scope.dm
 /datum/magick_context
 	var/mob/caster
 	// Mage splat of caster
 	var/datum/splat/mage/mage_splat
 
-	var/successes
+	// list contains values of each success die
+	var/list/successes = list()
+	// global success consumed
+	var/consumed_successes = 0
 	var/paradox = FALSE
 
 	var/complexity = 0
@@ -26,6 +28,10 @@
 	src.activation_list = activation_list
 	//src.port_values = port_values
 	current_scope.port_values = port_values
+	for (var/alist/task as anything in src.activation_list)
+		if (task["scope"] == null)
+			task["scope"] = current_scope
+		current_scope.pending++
 
 /// Per-node userdata configured in the rote builder
 /datum/rote_node_data/
@@ -34,7 +40,7 @@
 	// Name given to node
 	var/label
 	// What percentage of global success to allocate
-	var/success_percentage
+	//var/success_percentage
 	// Success die clamps
 	var/min_success
 	var/max_success
@@ -148,7 +154,23 @@
 			var/alist/in_def = child?.inputs?[in_port]
 			if (in_def == null)
 				continue
-			enqueue_stack(child_id, current_scope.successes)
+			enqueue_stack(child_id)
+
+/datum/magick_context/proc/consume_successes(amount)
+	var/consumed = clamp(amount, 0, current_scope.successes)
+	current_scope.successes -= consumed
+	consumed_successes += consumed
+	return consumed
+
+/datum/magick_context/proc/get_node_data(node_id = current_node_id)
+	return rote?.get_node_data()?[node_id]
+
+/datum/magick_context/proc/get_available_successes()
+	var/datum/rote_node_data/data = get_node_data()
+	var/available = current_scope.successes
+	if (!isnull(data?.max_success) && data.max_success > 0)
+		available = min(available, data.max_success)
+	return available
 
 /datum/rote_node/proc/debug(datum/magick_context/context)
 	to_chat(context.caster, span_info("DEBUG: --- [name] ([type]) ---"))

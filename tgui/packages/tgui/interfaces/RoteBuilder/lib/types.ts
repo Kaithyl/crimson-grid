@@ -71,7 +71,7 @@ export type PortDir = 'in' | 'out';
 
 export type NodeSettings = {
   label: string;
-  success_percentage: number;
+  // success_percentage: number;
   min_success: number;
   max_success: number;
   sphere_index: number;

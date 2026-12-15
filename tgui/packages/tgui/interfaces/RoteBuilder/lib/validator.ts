@@ -12,7 +12,9 @@ import { isPortVisible } from './ports';
 import { sphereOptions } from './serializer';
 import type { NodeData, NodeSettings, UserStats } from './types';
 
-export type ValidationResult = { ok: true } | { ok: false; error: string };
+export type ValidationResult =
+  | { ok: true; warning?: string }
+  | { ok: false; error: string };
 
 export type NodeIssueSeverity = 'warning' | 'skipped' | 'error' | 'info';
 export type NodeIssue = { text: string; severity: NodeIssueSeverity };
@@ -257,12 +259,10 @@ export const validateRote = (
     return { ok: false, error: 'Your rote needs at least one cast node.' };
   }
 
+  let warning: string | undefined;
   const { complexity, max_complexity } = getStats(graph);
   if (complexity > max_complexity) {
-    return {
-      ok: false,
-      error: `Your rote's complexity exceeds the maximum complexity.`,
-    };
+    warning = `Your rote's complexity exceeds the maximum complexity. The entire rote may not execute.`;
   }
 
   const triggerOutUsed = new Set<string>();
@@ -334,5 +334,5 @@ export const validateRote = (
     }
   }
 
-  return { ok: true };
+  return { ok: true, warning };
 };

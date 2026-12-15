@@ -1,4 +1,4 @@
-// partial implementation of context vars are split between context.dm, execution.dm and scope.dm
+/// Partial implementation of context vars are split between context.dm, execution.dm and scope.dm
 /datum/magick_context
 	VAR_PRIVATE/scope_id = 0
 	var/datum/magick_scope/current_scope = new(0, null)
@@ -11,6 +11,8 @@
 	var/alist/children = new()
 	// Successes allocated to this execution branch
 	var/successes = 0
+	// Number of tasks enqueued into this scope
+	var/pending = 0
 	// alist<node_id, alist<port_key, magick_value>>
 	var/alist/port_values = new()
 
@@ -39,9 +41,34 @@
 	if (current_scope.parent == null)
 		// TODO: Throw error message that root was being popped
 		return
-	var/datum/magick_scope/old = current_scope
-	current_scope = old.parent
-	old.parent = null
+	current_scope = current_scope.parent
+
+// called when a scope runs out of nodes
+/datum/magick_context/proc/finish_scope(datum/magick_scope/scope)
+	while (scope && scope.pending <= 0)
+		var/spares = scope.successes
+		scope.successes = 0
+		var/datum/magick_scope/parent = scope.parent
+		if (parent == null)
+			// root scope finished, nothing left to redistribute to
+			return
+		// get sibling scopes
+		var/list/datum/magick_scope/running = list()
+		for (var/datum/magick_scope/sibling as anything in parent.children)
+			if (sibling == scope)
+				continue
+			if (sibling.pending > 0)
+				running += sibling
+		if (length(running))
+			var/share = spares / length(running)
+			var/remainder = spares % length(running)
+			for (var/i = 1 to length(running))
+				var/datum/magick_scope/sibling = running[i]
+				sibling.successes += share + (i <= remainder ? 1 : 0)
+			return
+		// if no siblings, give spare successes to parent instead
+		parent.successes += spares
+		scope = parent
 
 // Get port value from the current scope first
 // if none, check each parent scope

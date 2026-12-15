@@ -110,7 +110,11 @@ export const useRoteEditor = (data: RoteBuilderData, act: Act) => {
     });
     setSavedGraph(graph);
     setRoteCode(code);
-    showMessage(`"${name}" saved to rote slot 1.`);
+    showMessage(
+      validation.warning
+        ? `"${name}" saved to rote slot 1. ${validation.warning}`
+        : `"${name}" saved to rote slot 1.`,
+    );
   };
 
   const canReset = graph !== savedGraph;

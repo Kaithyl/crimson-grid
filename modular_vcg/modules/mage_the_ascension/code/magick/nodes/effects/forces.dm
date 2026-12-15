@@ -35,7 +35,7 @@
 /datum/rote_node/effect/fireball/activate(datum/magick_context/context)
 
 	// Temporary - TODO: Add getting + consuming successes handling to base _effect.dm
-	var/successes = context.current_scope.successes
+	var/successes = context.get_available_successes()
 	if (!successes || successes < min_success_cost)
 		return
 
@@ -74,6 +74,7 @@
 	projectile.exp_flash = clamp(successes, 1, 5)
 
 	projectile.fire()
+	context.consume_successes(successes)
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
 // Lightning Bolt
@@ -105,7 +106,7 @@
 	)
 
 /datum/rote_node/effect/lightningbolt/activate(datum/magick_context/context)
-	var/successes = context.current_scope.successes
+	var/successes = context.get_available_successes()
 	if (!successes || successes < min_success_cost)
 		return
 
@@ -141,6 +142,7 @@
 		projectile.zap_flags |= ZAP_OBJ_DAMAGE
 
 	projectile.fire()
+	context.consume_successes(successes)
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
 // Create Fire
@@ -162,63 +164,106 @@
 
 	inputs = new(
 		in_act = MAGICK_PORT_TRIGGER,
-		in_turfs = alist("name" = "Turf(s)", "type" = MAGICK_DATATYPE_TURF | MAGICK_DATATYPE_FLAG_SINGLE_OR_LIST | MAGICK_DATATYPE_FLAG_ORIGIN),
+		in_turfs = alist("name" = "Target(s) (Atom, Origin)", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_SINGLE_OR_LIST | MAGICK_DATATYPE_FLAG_ORIGIN),
 	)
 	outputs = new(
 		out_act = MAGICK_PORT_TRIGGER,
 	)
 
 /datum/rote_node/effect/createfire/activate(datum/magick_context/context)
-	var/available = context.current_scope.successes
-	if (!available)
+	var/successes = context.get_available_successes()
+	if (!successes)
 		return
 
-	var/turf_values = context.get_value(in_turfs)
-	if (!turf_values)
+	var/atom_values = context.get_value(in_turfs)
+	if (!atom_values)
 		return
 
-	var/list/turfs = list()
-	if (islist(turf_values))
-		for (var/entry in turf_values)
-			var/turf/target
+	// TODO: Clean this up once list behavior is enforced
+	// Get all ATOMS in list
+	var/list/atoms = list()
+	if (islist(atom_values))
+		for (var/entry in atom_values)
+			var/atom/target
 			if (istype(entry, /datum/magick_value))
 				var/datum/magick_value/value = entry
-				if (isturf(value.value))
+				if (istype(value.value, /atom))
 					target = value.value
-			else if (isturf(entry))
+			else if (istype(entry, /atom))
 				target = entry
 			if (target)
-				turfs += target
-	else if (istype(turf_values, /datum/magick_value))
-		var/datum/magick_value/value = turf_values
-		if (isturf(value.value))
-			turfs += value.value
-	else if (isturf(turf_values))
-		turfs += turf_values
+				atoms += target
+	else if (istype(atom_values, /datum/magick_value))
+		var/datum/magick_value/value = atom_values
+		if (istype(value.value, /atom))
+			atoms += value.value
+	else if (istype(atom_values, /atom))
+		atoms += atom_values
 
-	if (!length(turfs))
+	if (!length(atoms))
 		return
 
-	// going to go with M20 RAI that non-direct damaging effects scale exponentially
-	// 5^(x-1) turfs where x = successes
-	var/covered = min(length(turfs), 5 ** (available - 1))
-	// remaining succeses scale potency
-	var/power = 5 * min(available, 6)
+	// Allocate at least the user-configured min_success (or 1) to potency, the rest for targets
+	var/datum/rote_node_data/data = context.get_node_data()
+	var/potency_successes = max(1, data?.min_success || 0)
+	var/budget = max(0, successes - potency_successes)
+
+	// Turfs scale exponentially (5^(succceses-1)
+	// Obj/Mobs consume 1 success per
+	// M20 RAI
+	var/turf_successes = 0
+	var/turf_capacity = 0
+	var/turfs_seen = 0
+
+	var/list/turfs = list()
+	var/list/mobs = list()
+	var/list/objs = list()
+
+	for (var/atom/target as anything in atoms)
+		if (isturf(target))
+			turfs_seen++
+			while (turf_capacity < turfs_seen && budget >= 1)
+				budget--
+				turf_successes++
+				turf_capacity = 5 ** (turf_successes - 1)
+			if (turf_capacity >= turfs_seen)
+				turfs += target
+		else if (isliving(target))
+			if (budget >= 1)
+				budget--
+				mobs += target
+		else if (isobj(target))
+			if (budget >= 1)
+				budget--
+				objs += target
+
+	// Leftover successes go back to potency
+	potency_successes = min(potency_successes + budget, 5)
+
+	// Turf potency maxes at 30
+	var/potency = 5 + 5 * (potency_successes - 1)
+	// Fire status effect potency maxes at 20
+	var/fire_stacks = min(4 * (potency_successes - 1), MAX_FIRE_STACKS)
+	var/fire_temperature = 800 + 425 * (potency_successes - 1) // source i made it up
 
 	if (context.debug)
-		to_chat(context.caster, span_info("DEBUG: [name] covered [covered], power [power]"))
+		to_chat(context.caster, span_info("DEBUG: [name] turfs [length(turfs)], mobs [length(mobs)], objs [length(objs)], remaining budget [budget], potency [potency], mob fire stacks [fire_stacks], obj temp [fire_temperature]"))
 
-	// radiate fire outwards
-	if (covered > 0)
-		INVOKE_ASYNC(src, PROC_REF(apply_fire), turfs, covered, power, context)
+	// give turf fire radiate outward effect
+	if (length(turfs))
+		INVOKE_ASYNC(src, PROC_REF(apply_fire_turfs), turfs, potency, context)
+	// ignite mobs/objs directly
+	for (var/mob/living/mob in mobs)
+		mob.adjust_fire_stacks(fire_stacks)
+		mob.ignite_mob()
+	for (var/obj/object in objs)
+		object.fire_act(fire_temperature, 100)
 
+	// Consume the successes actually used
+	context.consume_successes(potency_successes + (successes - 1 - budget))
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
-/datum/rote_node/effect/createfire/proc/apply_fire(list/turfs, budget, power, datum/magick_context/context)
-	var/remaining = budget
+/datum/rote_node/effect/createfire/proc/apply_fire_turfs(list/turfs, power, datum/magick_context/context)
 	for (var/turf/target in turfs)
-		if (remaining <= 0)
-			return
 		target.ignite_turf(power)
-		remaining--
 		sleep(1)

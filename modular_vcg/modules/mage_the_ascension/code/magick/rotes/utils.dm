@@ -154,7 +154,7 @@
 		if(node["userdata"])
 			var/list/userdata = node["userdata"]
 			node_data_entry.label = userdata["label"]
-			node_data_entry.success_percentage = userdata["success_percentage"]
+			//node_data_entry.success_percentage = userdata["success_percentage"]
 			node_data_entry.min_success = userdata["min_success"]
 			node_data_entry.max_success = userdata["max_success"]
 			if(islist(userdata["port_counts"]))
@@ -353,8 +353,9 @@
 		capped_types[def["type"]] = TRUE
 		max_complexity_sum += def["complexity_cap"]
 
+	var/warning_message
 	if(complexity_sum > max_complexity_sum)
-		return list(null, "rote complexity [complexity_sum] exceeds the maximum complexity [max_complexity_sum]")
+		warning_message = "Rote complexity [complexity_sum] exceeds the maximum complexity [max_complexity_sum]. The entire rote may not execute."
 
 	// precompute initial execution stack
 	var/list/data_roots = list()
@@ -367,7 +368,7 @@
 			data_roots += id
 	var/list/activation_list = list()
 	for(var/id in data_roots + trigger_roots)
-		activation_list += list(ROTE_EXECUTION_DATA(id, null, 0))
+		activation_list += list(ROTE_EXECUTION_DATA(id, null))
 
 	// precompute port values from user input
 	for(var/id in known_ids)
@@ -397,7 +398,7 @@
 		"complexity" = complexity_sum,
 		"expected_success_cost" = expected_success_cost,
 		"expected_quint_cost" = expected_quint_cost,
-	), null)
+	), warning_message)
 
 // Returns type_flag for the value
 /proc/magick_get_datatype(value)

@@ -35,6 +35,7 @@
 		return
 	target.type_flags |= MAGICK_DATATYPE_FLAG_ORIGIN
 	context.assign(out_origin, target)
+	context.consume_successes(min_success_cost)
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
 // Teleport (Self)
@@ -68,4 +69,5 @@
 
 	var/mob/caster = context.caster
 	caster.forceMove(get_turf(target))
+	context.consume_successes(min_success_cost)
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)

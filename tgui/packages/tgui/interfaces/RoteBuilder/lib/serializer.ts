@@ -172,7 +172,7 @@ const fromUserData = (raw: unknown) => {
   }
   const settings: NodeSettings = {
     label: String(userdata.label ?? DEFAULT_SETTINGS.label),
-    success_percentage: Number(userdata.success_percentage) || 0,
+    // success_percentage: Number(userdata.success_percentage) || 0,
     min_success: Number(userdata.min_success) || 0,
     max_success: Number(userdata.max_success) || 0,
     sphere_index: Number(userdata.sphere_index) || 0,

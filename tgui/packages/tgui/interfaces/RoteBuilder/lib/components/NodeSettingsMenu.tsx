@@ -20,7 +20,7 @@ const sphereOptionText = (option: Record<string, number>) =>
 
 export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: Props) => {
   const [label, setLabel] = useState(settings.label);
-  const [successPercentage, setSuccessPercentage] = useState(settings.success_percentage);
+  // const [successPercentage, setSuccessPercentage] = useState(settings.success_percentage);
   const [minSuccess, setMinSuccess] = useState(settings.min_success);
   const [maxSuccess, setMaxSuccess] = useState(settings.max_success);
   const [sphereIndex, setSphereIndex] = useState(settings.sphere_index);
@@ -30,7 +30,7 @@ export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: 
   const save = () =>
     onSave({
       label,
-      success_percentage: successPercentage,
+      // success_percentage: successPercentage,
       min_success: minSuccess,
       max_success: maxSuccess,
       sphere_index: sphereIndex,
@@ -78,7 +78,7 @@ export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: 
 
           {!!node.can_add_success && (
             <>
-              <Stack.Item>
+              {/* <Stack.Item>
                 <Box color="label" mb={1}>
                   Success Percentage (%)
                 </Box>
@@ -89,7 +89,7 @@ export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: 
                   step={1}
                   onChange={setSuccessPercentage}
                 />
-              </Stack.Item>
+              </Stack.Item> */}
               <Stack.Item>
                 <Box color="label" mb={1}>
                   Min Success

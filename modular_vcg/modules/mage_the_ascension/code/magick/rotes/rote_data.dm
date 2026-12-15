@@ -14,7 +14,7 @@
 
 	// alist <node_id, alist<port_key, /datum/magick_value>>
 	VAR_PRIVATE/alist/init_port_values
-	// list <alist<"id" = node_id, "scope" = magick_scope, "success" = successes allocated>>
+	// list <alist<"id" = node_id, "scope" = magick_scope>>
 	VAR_PRIVATE/list/init_activation_list
 
 /datum/magick_rote/proc/set_rote_data(alist/rote_graph, alist/rote_graph_reverse, alist/node_data, alist/port_values, list/activation_list)

@@ -162,6 +162,9 @@
 	if(!result[1])
 		validation_fail(user, result[2])
 		return null
+	// Non-fatal warning
+	if(result[2])
+		to_chat(user, span_warning("[result[2]]"))
 	return result[1]
 
 /datum/action/innate/rote_builder/proc/validation_fail(mob/living/user, fail_reason)

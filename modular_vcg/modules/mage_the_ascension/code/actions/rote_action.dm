@@ -255,6 +255,15 @@
 	roll_output_type = ROLL_PRIVATE
 	applicable_stats = list(STAT_ARETE)
 	var/auto_successes = 0
+	// individual dice from previous roll
+	var/list/last_success_dice = list()
 
 /datum/storyteller_roll/arete/calculate_auto_successes(mob/living/roller)
 	. = ..() + auto_successes
+
+/datum/storyteller_roll/arete/count_success(list/rolled_dice, difficulty = 6, last_output_text)
+	last_success_dice = list()
+	for (var/roll in rolled_dice)
+		if (roll >= difficulty)
+			last_success_dice += roll
+	return ..()

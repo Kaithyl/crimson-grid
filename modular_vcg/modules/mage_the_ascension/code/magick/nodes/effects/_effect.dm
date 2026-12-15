@@ -10,5 +10,5 @@
 	// Minimum successes required for this spell to have an effect
 	var/min_success_cost = 0
 
-	// If the spell's effect can be enhanced by adding multiple successes
+	// If the spell's potency can be enhanced by adding multiple successes
 	var/can_add_success = FALSE

@@ -34,12 +34,12 @@
 	return ..()
 
 /datum/magick_rote/proc/clear()
-	activation_list = null
+	init_activation_list = null
 	rote_graph = null
 	rote_graph_reverse = null
 	node_data = null
 	node_ids = null
-	port_values = null
+	init_port_values = null
 	preview_images = null
 
 // Whether the cast is suspended waiting for the caster to pick a target
