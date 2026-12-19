@@ -8,10 +8,19 @@
 /datum/preference_middleware/stats/get_ui_data(mob/user)
 	if(preferences.current_window != PREFERENCE_TAB_CHARACTER_PREFERENCES)
 		return list()
+
+	// CRIMSONGRID EDIT ADD START - check if mage and apply wp adjustment
+	apply_mage_willpower(user)
+	// CRIMSONGRID EDIT ADD END
+
 	var/list/data = list()
 	data["stats"] = list()
 	for(var/typepath in preferences.preference_storyteller_stats)
 		var/datum/st_stat/stat = preferences.preference_storyteller_stats[typepath]
+		// CRIMSONGRID EDIT START - Skip stats that require a specific trait
+		if(stat.required_trait)
+			continue
+		// CRIMSONGRID EDIT END
 		var/list/stat_data = list()
 		stat_data["name"] = stat.name
 		stat_data["desc"] = stat.description
@@ -48,6 +57,7 @@
 		else
 			if(freebie_point_stat.can_decrease_freebie_points(stat_path.freebie_point_cost)) // Can we spend freebie points instead?
 				freebie_point_stat.decrease_freebie_points(stat_path.freebie_point_cost) // If we can spend freebie points, decrease them.
+				abstract_stat.freebie_cost_spent += stat_path.freebie_point_cost  // CRIMSONGRID EDIT ADD
 			else
 				return FALSE // If we can't spend freebie points, then return early.
 
@@ -78,12 +88,19 @@
 		return FALSE
 
 	if((stat_path.get_pure_score() - 1) >= stat_path.starting_score)
-		if(freebie_point_stat.can_increase_freebie_points(stat_path.freebie_point_cost)) // Can we regain freebie points?
+		//if(freebie_point_stat.can_increase_freebie_points(stat_path.freebie_point_cost)) // Can we regain freebie points?
+		if(abstract_stat.freebie_cost_spent >= stat_path.freebie_point_cost) // CRIMSONGRID EDIT ADD
 			freebie_point_stat.increase_freebie_points(stat_path.freebie_point_cost) // Regain freebie points.
+			abstract_stat.freebie_cost_spent -= stat_path.freebie_point_cost // CRIMSONGRID EDIT ADD
 		else
 			abstract_stat.increase_points(1) // Regain a score point.
 
 	stat_path.decrease_score(1) // By this point we know we have regained either a point, or the appropriate freebie cost for this stat, and it is not min_score. So decrease it by one.
+
+	// CRIMSONGRID EDIT ADD START - enforce permanent WP caps Arete
+	if(istype(stat_path, /datum/st_stat/pooled/permanent_willpower))
+		handle_mage_willpower_decrease()
+	// CRIMSONGRID EDIT ADD END
 
 	if(stat_path.stat_flags & AFFECTS_STATS)
 		update_middleware_stats(preferences.preference_storyteller_stats)
@@ -105,4 +122,8 @@
 
 	preferences.preference_storyteller_stats = list()
 	preferences.preference_storyteller_stats = create_new_stat_prefs(preferences.preference_storyteller_stats)
+	// CRIMSONGRID EDIT ADD START - Check if user is mage and apply wp adjustment
+	on_stats_rebuilt(user)
+	apply_mage_willpower(user)
+	// CRIMSONGRID EDIT ADD END
 	return TRUE

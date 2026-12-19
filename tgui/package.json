@@ -27,5 +27,8 @@
 	},
 	"workspaces": [
 		"packages/*"
-	]
+	],
+	"dependencies": {
+		"lz-string": "^1.5.0"
+	}
 }

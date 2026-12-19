@@ -1,0 +1,847 @@
+// THIS IS A DARKPACK UI FILE - CRIMSONGRID
+
+$node-pad-y: 10px;
+$node-pad-x: 14px;
+$node-border: 2px;
+
+$title-h: 20px;
+$title-gap: 10px;
+$ports-divider: 1px;
+$ports-pad-top: 6px;
+
+$socket: 16px;
+$port-gap: 5px;
+$port-label-gap: 6px;
+
+$tooltip-gap: 6px;
+
+// Distance from a port row's edge to the centre of the node border
+$socket-edge: $node-pad-x + $node-border * 0.5 + $socket * 0.5;
+
+$color-node-bg: rgba(20, 10, 30, 0.92);
+$color-node-bg-selected: rgba(45, 28, 60, 0.96);
+$color-border: #6a3d8f;
+$color-border-selected: #b06de8;
+$color-port-in: #e0c050;
+$color-port-out: #70c0ff;
+$color-port-invalid: #555;
+
+.rote-builder__content {
+  background-image: none;
+  padding: 0;
+}
+
+.rote-builder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -ms-user-select: none;
+}
+
+.rote-builder__canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  svg {
+    overflow: visible;
+  }
+}
+
+.rote-builder__origin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+// Effects menu
+
+.rote-builder__effects-menu {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+
+  width: 220px;
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
+
+  background-color: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.rote-builder__effects-menu-header {
+  padding: 6px;
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.rote-builder__effect {
+  padding: 4px 8px;
+  cursor: grab;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+// Node search + tag filter
+
+.rote-builder__node-search {
+  padding: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+// Discord-style search box: chips and the text input share one bordered field
+.rote-builder__tag-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 4px;
+
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  cursor: text;
+
+  &:focus-within {
+    border-color: $color-border-selected;
+  }
+}
+
+.rote-builder__tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+
+  padding: 1px 4px 1px 6px;
+
+  font-size: 0.85em;
+  color: #f0e6ff;
+  background-color: rgba(106, 61, 143, 0.75);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.rote-builder__tag-chip-remove {
+  padding: 0 2px;
+  font-weight: bold;
+  line-height: 1;
+  color: #d8c8e8;
+  cursor: pointer;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.rote-builder__tag-input {
+  flex: 1 1 60px;
+  min-width: 60px;
+  padding: 1px 2px;
+
+  color: #ddd;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.rote-builder__node-empty {
+  padding: 6px 8px;
+  font-style: italic;
+  color: #999;
+}
+
+// Nodes
+
+.rote-node {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+
+  width: max-content;
+  min-width: 220px;
+  max-width: 320px;
+  padding: $node-pad-y $node-pad-x;
+
+  background: $color-node-bg;
+  color: #ddd;
+  border: $node-border solid $color-border;
+  border-radius: 6px;
+  overflow: visible;
+
+  &:hover {
+    cursor: move;
+    z-index: 10;
+  }
+}
+
+.rote-node--selected {
+  z-index: 2;
+  background: $color-node-bg-selected;
+  border-color: $color-border-selected;
+  box-shadow: 0 0 0 2px rgba(176, 109, 232, 0.18);
+}
+
+.rote-node--unreachable {
+  z-index: 3;
+  border-color: #ff4d4d;
+  box-shadow: 0 0 10px 2px rgba(255, 77, 77, 0.65);
+  animation: rote-node-unreachable-pulse 1s ease-in-out infinite;
+}
+
+.rote-node--issue {
+  border-color: #ff4d4d;
+  box-shadow: 0 0 0 1px rgba(255, 77, 77, 0.4);
+}
+
+.rote-node--warning {
+  border-color: #e0b341;
+  box-shadow: 0 0 0 1px rgba(224, 179, 65, 0.4);
+}
+
+.rote-node--skipped {
+  opacity: 0.55;
+  border-color: #6b6b6b;
+  filter: grayscale(0.7);
+}
+
+@keyframes rote-node-unreachable-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 6px 1px rgba(255, 77, 77, 0.45);
+  }
+
+  50% {
+    box-shadow: 0 0 16px 4px rgba(255, 77, 77, 0.85);
+  }
+}
+
+.rote-node--preview {
+  position: fixed;
+  z-index: 50;
+  transform-origin: 0 0;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.rote-node__body {
+  width: 100%;
+  min-width: 0;
+}
+
+.rote-node__header {
+  margin-bottom: $title-gap;
+}
+
+.rote-node__title-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rote-node__title-text {
+  flex: 1;
+  height: $title-h;
+  line-height: $title-h;
+
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rote-node__settings-icon,
+.rote-node__delete-icon,
+.rote-node__info-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: $title-h;
+  height: $title-h;
+
+  font-size: 12px;
+  line-height: $title-h;
+  cursor: pointer;
+  opacity: 0.5;
+  border-radius: 3px;
+  transition:
+    opacity 100ms ease,
+    background-color 100ms ease;
+
+  &:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.rote-node__delete-icon:hover {
+  background: #8a1f2d;
+}
+
+.rote-node__info-icon {
+  color: #ffb84d;
+}
+
+.rote-node__label {
+  margin-top: 2px;
+
+  font-size: 11px;
+  font-style: italic;
+  color: #a8d8ea;
+  line-height: 1.3;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rote-node__label--hidden {
+  display: none;
+}
+
+
+/* Node tooltip */
+.rote-node__tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + #{$node-border + $tooltip-gap});
+  transform: translateX(-50%);
+  z-index: 100;
+
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 10px;
+
+  background: rgba(15, 10, 20, 0.97);
+  color: #eee;
+  border: 1px solid $color-border;
+  border-radius: 5px;
+
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.35;
+  white-space: normal;
+
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 120ms ease;
+}
+
+.rote-node:not(.rote-node--preview):hover .rote-node__tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.rote-node__tooltip-complexity {
+  color: #ffb84d;
+  font-weight: bold;
+}
+
+.rote-node__tooltip-separator {
+  height: 1px;
+  margin: 6px 0;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+// Ports
+
+.rote-node__ports {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: $ports-pad-top;
+  border-top: $ports-divider solid rgba(255, 255, 255, 0.1);
+}
+
+.rote-node__port-col {
+  display: flex;
+  flex-direction: column;
+  gap: $port-gap;
+  min-width: 0;
+}
+
+.rote-node__port-col--in {
+  text-align: left;
+}
+
+.rote-node__port-col--out {
+  text-align: right;
+}
+
+.rote-node__port-group-controls {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.rote-node__port-group-row {
+  display: flex;
+  min-height: $socket;
+}
+
+.rote-node__port-col--out .rote-node__port-group-controls {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.rote-node__port-group-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+}
+
+.rote-node__port-group-btn--disabled {
+  opacity: 0.3;
+  cursor: default;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.rote-node__port-label {
+  display: flex;
+  align-items: center;
+  gap: $port-label-gap;
+
+  min-height: $socket;
+  min-width: 0;
+
+  font-size: 11px;
+  color: #bbb;
+  white-space: nowrap;
+}
+
+.rote-node__port-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.rote-node__port-name-row {
+  display: flex;
+  align-items: center;
+  gap: $port-label-gap;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.rote-node__port-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rote-node__port-type {
+  font-size: 9px;
+  color: #888;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rote-node__port-col--in .rote-node__port-label {
+  justify-content: flex-start;
+}
+
+.rote-node__port-col--out .rote-node__port-label {
+  justify-content: flex-end;
+}
+
+.rote-node__port-col--out .rote-node__port-text {
+  align-items: flex-end;
+  text-align: right;
+}
+
+// Sockets
+
+.rote-port__socket {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 $socket;
+  box-sizing: border-box;
+
+  width: $socket;
+  height: $socket;
+
+  border: 2px solid #111;
+  border-radius: 50%;
+
+  cursor: crosshair;
+  transition:
+    opacity 100ms ease,
+    background-color 100ms ease;
+
+  &:hover {
+    background: #fff;
+  }
+}
+
+// Data sockets take up no width in the row and are shifted onto the node border.
+// Relative offsets still count toward offsetLeft/offsetTop, so wire endpoints measure correctly.
+.rote-port__socket--in {
+  background: $color-port-in;
+  margin-right: -($socket + $port-label-gap);
+  left: -$socket-edge;
+}
+
+.rote-port__socket--out {
+  order: 1; // after the name, at the right edge
+  background: $color-port-out;
+  margin-left: -($socket + $port-label-gap);
+  left: $socket-edge;
+}
+
+/* Trigger ports */
+.rote-port__socket.rote-port--activate {
+  width: $socket;
+  height: $socket;
+  margin: 0;
+
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+
+  &:hover {
+    background: #fff;
+  }
+}
+
+.rote-port__socket.rote-port--activate:not(.rote-port--activate-inline) {
+  position: absolute;
+  top: ($title-h - $socket) * 0.5 + $node-pad-y;
+
+  &.rote-port__socket--in {
+    left: -($socket * 0.5 + $node-border * 0.5);
+    right: auto;
+  }
+
+  &.rote-port__socket--out {
+    left: auto;
+    right: -($socket * 0.5 + $node-border * 0.5);
+  }
+}
+
+.rote-port__socket.rote-port--activate-inline {
+  &.rote-port__socket--in {
+    margin-right: -($socket + $port-label-gap);
+    left: -$socket-edge;
+  }
+
+  &.rote-port__socket--out {
+    order: 1;
+    margin-left: -($socket + $port-label-gap);
+    left: $socket-edge;
+  }
+}
+
+// Connection hints
+
+.rote-port__socket.rote-port--invalid {
+  &,
+  &:hover {
+    background: $color-port-invalid;
+  }
+
+  cursor: not-allowed;
+}
+
+.rote-port--activate.rote-port--invalid,
+.rote-node__port-label.rote-port--invalid {
+  opacity: 0.35;
+}
+
+// Port value inputs
+
+.rote-port__value,
+.rote-port__whitelist {
+  flex: 0 0 55px;
+  box-sizing: border-box;
+
+  width: 55px;
+  height: 18px;
+  padding: 1px 4px;
+
+  background: #150d1d;
+  color: #ddd;
+  border: 1px solid $color-border;
+  border-radius: 3px;
+
+  font-size: 10px;
+  line-height: 16px;
+  text-align: left;
+
+  outline: none;
+  cursor: text;
+  user-select: text;
+
+  &:focus {
+    outline: none;
+    border-color: $color-border-selected;
+  }
+
+  &:invalid {
+    border-color: #c94a5a;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.rote-port__whitelist {
+  flex-basis: auto;
+  width: auto;
+  max-width: 110px;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.rote-port__promise {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+
+  padding: 0 4px;
+  height: 18px;
+
+  background: rgba(160, 160, 160, 0.12);
+  color: #a0a0a0;
+  border: 1px solid rgba(160, 160, 160, 0.4);
+  border-radius: 3px;
+
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.rote-port__promise-icon {
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.rote-port__promise-label {
+  font-style: italic;
+}
+
+.rote-port__value[type='number'] {
+  flex: 0 0 27px;
+  width: 27px;
+
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/* Port tooltip */
+.rote-port__tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  // Above the node tooltip so port descriptions win when both are shown
+  z-index: 200;
+
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 8px;
+
+  background: rgba(15, 10, 20, 0.97);
+  color: #ccc;
+  border: 1px solid $color-border;
+  border-radius: 4px;
+
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: left;
+
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 100ms ease,
+    visibility 100ms ease;
+}
+
+.rote-node__port-label:hover .rote-port__tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+// Hide the node description while a port description is being shown
+.rote-node:has(.rote-node__port-label:hover) .rote-node__tooltip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+// Save panel
+.rote-builder__save-panel {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 8px 10px;
+
+  background-color: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  user-select: text;
+}
+
+.rote-builder__save-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rote-builder__save-name {
+  width: 180px;
+}
+
+.rote-builder__import {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rote-builder__save-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.rote-builder__complexity {
+  color: #a8d8ea;
+}
+
+.rote-builder__node-count {
+  color: #bbb;
+}
+
+/* Rote code */
+.rote-builder__rote-code {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.rote-builder__rote-code-label {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #888;
+}
+
+.rote-builder__rote-code-value {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 300px;
+  padding: 4px 6px;
+
+  background: #0a0a12;
+  color: #8af;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.4;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  user-select: all;
+  -webkit-user-select: all;
+  cursor: text;
+}
+
+// Popup messages
+
+.rote-builder__message {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+
+  padding: 6px 14px;
+
+  border-radius: 4px;
+  font-size: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.rote-builder__message--error {
+  background: rgba(120, 20, 20, 0.92);
+  border: 1px solid #f66;
+  color: #fff;
+}
+
+.rote-builder__message--ok {
+  background: rgba(20, 90, 20, 0.92);
+  border: 1px solid #6f6;
+  color: #fff;
+}
