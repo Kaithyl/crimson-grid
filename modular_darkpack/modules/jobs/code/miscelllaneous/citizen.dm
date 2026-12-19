@@ -11,11 +11,11 @@
 		/datum/job_department/citizen
 	)
 	job_flags = CITY_JOB_FLAGS
-	maximal_generation = 8 // Crimson Grid Edit - Lock Adjustments - Was 11
+	maximal_generation = 11
 	maximum_immortal_age = 100
 	minimum_masquerade = 0
 	alt_titles = list(
-		"Citizen",
+		JOB_CITIZEN,
 		"Private Investigator",
 		"Private Security",
 		"Tourist",
@@ -34,5 +34,6 @@
 	name = JOB_CITIZEN
 	jobtype = /datum/job/vampire/citizen
 	l_pocket = /obj/item/smartphone
-	backpack_contents = list(/obj/item/card/credit)
+	id = /obj/item/storage/wallet/darkpack
+	wallet_contents = list(/obj/item/card/credit)
 	uses_default_clan_clothes = TRUE

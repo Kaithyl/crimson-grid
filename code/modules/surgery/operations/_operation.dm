@@ -146,7 +146,7 @@
 		vision_distance = 5,
 		visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
 	)
-	playsound(src, istype(tool, /obj/item/stack/medical/suture) ? SFX_SUTURE_BEGIN : 'sound/items/handling/surgery/cautery1.ogg', 50, TRUE)
+	playsound(src, istype(tool, /obj/item/stack/medical/suture) ? /datum/sound_effect/suture_begin : 'sound/items/handling/surgery/cautery1.ogg', 50, TRUE)
 	if(!do_after(
 		user = src,
 		delay = /datum/surgery_operation/limb/close_skin::time * 2 * tool.toolspeed,
@@ -162,7 +162,7 @@
 		vision_distance = 5,
 		visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
 	)
-	playsound(src, istype(tool, /obj/item/stack/medical/suture) ? SFX_SUTURE_END : 'sound/items/handling/surgery/cautery2.ogg', 50, TRUE)
+	playsound(src, istype(tool, /obj/item/stack/medical/suture) ? /datum/sound_effect/suture_end : 'sound/items/handling/surgery/cautery2.ogg', 50, TRUE)
 	limb.remove_surgical_state(ALL_SURGERY_STATES_UNSET_ON_CLOSE)
 	if(istype(tool, /obj/item/stack/medical/suture))
 		var/obj/item/stack/medical/suture/suture_tool = tool
@@ -784,6 +784,11 @@ GLOBAL_DATUM_INIT(operations, /datum/operation_holder, new)
 	else
 		basemod *= 1 + round((drunkness ** 1.5) / 90, 0.1)
 
+	// DARKPACK EDIT ADD START - Medicine Surgery Speed
+	var/medicine_stat = surgeon.st_get_stat(STAT_MEDICINE)
+	basemod *= (1 - (0.02 * medicine_stat))
+	// DARKPACK EDIT ADD END
+
 	return basemod
 
 /// Gets the surgery speed modifier for a given mob, based off what sort of table/bed/whatever is on their turf.
@@ -1068,11 +1073,9 @@ GLOBAL_DATUM_INIT(operations, /datum/operation_holder, new)
 		return null
 
 	var/obj/structure/table/optable/operating_table = locate() in operating_turf
-	var/obj/machinery/computer/operating/operating_computer = operating_table?.computer
-
-	if(isnull(operating_computer) || (operating_computer.machine_stat & (NOPOWER|BROKEN)))
+	var/obj/machinery/computer/operating_computer = operating_table?.computer
+	if(isnull(operating_computer) || !operating_table.operating_program || (operating_computer.machine_stat & (NOPOWER|BROKEN)))
 		return null
-
 	return operating_computer
 
 /// Updates a patient's mood based on the surgery state and their traits

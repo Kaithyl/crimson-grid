@@ -18,19 +18,11 @@
 
 	allowed_splats = list(SPLAT_GAROU, SPLAT_KINFOLK)
 	allowed_tribes = TRIBE_LIST_GAIA
+	allowed_auspice = list(AUSPICE_RAGABASH, AUSPICE_THEURGE, AUSPICE_PHILODOX, AUSPICE_AHROUN, AUSPICE_GALLIARD)
 
 	display_order = JOB_DISPLAY_ORDER_KEEPER
 	departments_list = list(
 		/datum/job_department/gaia,
-	)
-
-	known_contacts = list(
-		JOB_GAROU_COUNCIL,
-		JOB_GAROU_TRUTHCATCHER,
-		JOB_GAROU_WARDER,
-		JOB_GAROU_WYRMFOE,
-		JOB_GAROU_GUARDIAN,
-		JOB_GAROU_KEEPER
 	)
 
 /datum/outfit/job/vampire/keeper

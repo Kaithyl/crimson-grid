@@ -42,6 +42,7 @@
 		else
 			return FALSE
 
+	update_rage_effects() //CRIMSON GRID ADDITION - passive rage effects
 	owner.update_werewolf_hud()
 	return TRUE
 
@@ -84,6 +85,15 @@
 
 	// incompatible_splats = list(/datum/splat/werewolf/shifter) // TODO: Becoming a shifter should get rid of your kinfolk splat
 
+/datum/splat/werewolf/kinfolk/on_gain() // Kinfolk can understand High Tongue but it is physically impossible for them to speak it, as it requires partial shifting.
+	. = ..()
+	owner.grant_language(/datum/language/garou_tongue, UNDERSTOOD_LANGUAGE, LANGUAGE_SPLAT)
+
+/datum/splat/werewolf/kinfolk/on_lose_or_destroy()
+	. = ..()
+	if(!QDELING(owner))
+		owner.remove_language(/datum/language/garou_tongue, UNDERSTOOD_LANGUAGE, LANGUAGE_SPLAT)
+
 /datum/splat/werewolf/shifter
 	abstract_type = /datum/splat/werewolf/shifter
 	splat_traits = list(
@@ -93,6 +103,7 @@
 		TRAIT_FERA_RENOWN,
 		TRAIT_FRENETIC_AURA,
 		TRAIT_SILVER_WEAKNESS,
+		TRAIT_RITE_OF_TALISMAN_DEDICATION, // CRIMSON GRID ADDITION - Fera have the Rite active by default because it's honestly stranger if they don't, lore-wise.
 	)
 	// id = SPLAT_FERA
 	incompatible_splats = list(
@@ -130,6 +141,8 @@
 
 	/// Emote uses for activations of gifts and other things
 	var/warcry_emote = "howl"
+	/// Items stashed by Rite of Talisman Dedication while in a form that cannot equip items, as weakref(item) = slot
+	var/list/dedicated_items
 
 /datum/splat/werewolf/shifter/on_gain()
 	. = ..()
@@ -141,6 +154,7 @@
 
 /datum/splat/werewolf/shifter/on_lose_or_destroy()
 	. = ..()
+	clear_rage_effects() //CRIMSON GRID ADDITION - passive rage effects
 	if(!QDELETED(owner))
 		owner.set_species(/datum/species/human)
 
@@ -151,11 +165,12 @@
 	regain_gnosis_process(seconds_per_tick)
 	// Crinos heal in all forms. Lupus and homid born dont heal FAST FAST in their breed form.
 	// their fast healing is represented in day/days in breed-form so we just dont.
-	var/can_passively_heal = !(is_breed_form() && (get_breed_form_species() != /datum/species/human/shifter/war))
+	var/can_passively_heal = !((is_breed_form() && (get_breed_form_species() != /datum/species/human/shifter/war)) || get_kindred_splat(owner))
 	if(COOLDOWN_FINISHED(src, passive_healing_cd))
 		if(can_passively_heal)
-			// 2 to represent lethal. Fera passive regen closes burn, but not aggravated damage.
-			owner.heal_storyteller_health(2, heal_aggravated = FALSE, heal_scars = TRUE, heal_blood = TRUE, heal_burn = TRUE)
+			// 2 to represent lethal. Fera passive regen closes burn (if we've the "can heal burn" gift), but not aggravated damage.
+			var/can_heal_burn = !!owner.has_status_effect(/datum/status_effect/master_of_fire)
+			owner.heal_storyteller_health(2, heal_aggravated = FALSE, heal_scars = TRUE, heal_blood = TRUE, heal_burn = can_heal_burn)
 			// Keep organ healing ticking so internal damage recovers even between major regrowth pulses.
 			owner.adjust_organ_loss(ORGAN_SLOT_BRAIN, -0.5 * seconds_per_tick, required_organ_flag = ORGAN_ORGANIC)
 			owner.adjust_organ_loss(ORGAN_SLOT_HEART, -0.5 * seconds_per_tick, required_organ_flag = ORGAN_ORGANIC)
@@ -164,6 +179,7 @@
 			owner.adjust_organ_loss(ORGAN_SLOT_LIVER, -0.5 * seconds_per_tick, required_organ_flag = ORGAN_ORGANIC)
 			owner.adjust_organ_loss(ORGAN_SLOT_EYES, -0.5 * seconds_per_tick, required_organ_flag = ORGAN_ORGANIC)
 			owner.adjust_organ_loss(ORGAN_SLOT_EARS, -0.5 * seconds_per_tick, required_organ_flag = ORGAN_ORGANIC)
+			owner.adjust_blood_volume(BLOOD_VOLUME_NORMAL * 0.10, maximum = BLOOD_VOLUME_NORMAL) //CRIMSON GRID ADDITION - blood restore effects to tg health
 		COOLDOWN_START(src, passive_healing_cd, 1 TURNS)
 
 	if(COOLDOWN_FINISHED(src, passive_regrowth_cd))
@@ -259,6 +275,7 @@
 		TRAIT_FRENETIC_AURA,
 		TRAIT_GOLD_WEAKNESS,
 		TRAIT_TRUE_NIGHT_VISION, // CRIMSON GRID ADDITION - allow corax to see in the dark, so they can snoop on people better
+		TRAIT_RITE_OF_TALISMAN_DEDICATION, // CRIMSON GRID ADDITION - Fera have the Rite active by default because it's honestly stranger if they don't, lore-wise.
 	)
 	transformation_list = list(
 		/datum/species/human/shifter/homid,
@@ -316,3 +333,30 @@
 
 /mob/living/carbon/human/splat/corax
 	auto_splats = list(/datum/splat/werewolf/shifter/corax)
+
+//CRMISON GRID ADDITION START - adds scaling rage speed and slowdown immunites based on rage amount
+
+/datum/splat/werewolf/proc/update_rage_effects()
+	if(!owner)
+		return
+	var/is_fighting_form = istype(owner.dna?.species, /datum/species/human/shifter/war) || istype(owner.dna?.species, /datum/species/human/shifter/dire)
+	var/rage_slowdown = -0.01 * clamp(rage, 0, permanent_rage)
+	if(rage >= 3 && is_fighting_form)
+		owner.add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/shifter/rage,multiplicative_slowdown = rage_slowdown)
+	else
+		owner.remove_movespeed_modifier(/datum/movespeed_modifier/shifter/rage)
+	if(rage >= 6 && is_fighting_form)
+		owner.add_movespeed_mod_immunities(type, /datum/movespeed_modifier/damage_slowdown)
+	else
+		owner.remove_movespeed_mod_immunities(type, /datum/movespeed_modifier/damage_slowdown)
+
+/datum/movespeed_modifier/shifter/rage
+	variable = TRUE
+
+/datum/splat/werewolf/shifter/proc/clear_rage_effects()
+	if(!owner)
+		return
+	owner.remove_movespeed_modifier(/datum/movespeed_modifier/shifter/rage)
+	owner.remove_movespeed_mod_immunities(type, /datum/movespeed_modifier/damage_slowdown)
+
+//CRMISON GRID ADDITION END

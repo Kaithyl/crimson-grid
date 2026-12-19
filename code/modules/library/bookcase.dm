@@ -25,11 +25,18 @@
 	var/books_to_load = 0
 	// DARKPACK EDIT START - bookshelf generation
 	// What books we don't want to generate on not their respective bookshelves
-	var/restricted_categories = list(
+	var/list/restricted_categories = list(
 		BOOK_CATEGORY_ADULT,
 		BOOK_CATEGORY_KINDRED,
 		BOOK_CATEGORY_LUPINE,
 		BOOK_CATEGORY_KUEIJIN,
+		BOOK_CATEGORY_HELIOS,
+		BOOK_CATEGORY_MAGI,
+		BOOK_CATEGORY_FAE,
+		BOOK_CATEGORY_SHADOWLANDS,
+		BOOK_CATEGORY_HUNTERS,
+		BOOK_CATEGORY_MUMMY,
+		BOOK_CATEGORY_INFERNAL,
 	)
 	// DARKPACK EDIT END
 
@@ -108,7 +115,14 @@
 			/obj/item/path_spellbook/levinbolt/level2,
 			/obj/item/path_spellbook/levinbolt/level3,
 			/obj/item/path_spellbook/levinbolt/level4,
-			/obj/item/path_spellbook/levinbolt/level5)
+			// CRIMSON GRID EDIT START - Movement of the Mind
+			/obj/item/path_spellbook/levinbolt/level5,
+			/obj/item/path_spellbook/movement_of_mind/level1,
+			/obj/item/path_spellbook/movement_of_mind/level2,
+			/obj/item/path_spellbook/movement_of_mind/level3,
+			/obj/item/path_spellbook/movement_of_mind/level4,
+			/obj/item/path_spellbook/movement_of_mind/level5)
+			// CRIMSON GRID EDIT END
 		new occult_book_type(src)
 		update_appearance()
 	// DARKPACK EDIT ADD END - Paths

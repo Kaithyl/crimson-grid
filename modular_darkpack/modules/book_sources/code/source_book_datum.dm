@@ -48,6 +48,10 @@ GLOBAL_LIST_INIT(source_book_priority, list(
 /datum/source_book/mta20/bos
 	name = "The Book of Secrets"
 
+/datum/source_book/huntershunted1
+	name = "The Hunters Hunted (1st Edition)"
+	offical_status = SOURCE_OFFICAL
+
 /datum/source_book/htr3
 	name = "Hunter the Reckoning Revised Edition"
 	offical_status = SOURCE_OFFICAL
@@ -67,6 +71,10 @@ GLOBAL_LIST_INIT(source_book_priority, list(
 /datum/source_book/mta3/initiates_of_the_art
 	name = "Mage the Ascension Initiates of the Art"
 // CRIMSONGRID EDIT END
+
+/datum/source_book/wta_2nd_edition/kinfolk_unsung_heroes
+	name = "Kinfolk: Unsung Heroes"
+	offical_status = SOURCE_OFFICAL
 
 /datum/source_book/homebrew
 	name = "Homebrew"

@@ -6,6 +6,7 @@
 ●●● The Skin of the Adder: Passive
 ●●●● The Form of the Cobra: Passive
 ●●●●● The Heart of Darkness: Passive"}
+	id = DISCIPLINE_SERPENTIS
 	icon_state = "serpentis"
 	clan_restricted = TRUE
 	power_type = /datum/discipline_power/serpentis
@@ -31,6 +32,7 @@
 	aggravating = FALSE
 	hostile = FALSE
 	violates_masquerade = TRUE
+	frenzy_usable = FALSE
 
 	multi_activate = TRUE
 	duration_length = 5 SECONDS
@@ -39,7 +41,7 @@
 /datum/discipline_power/serpentis/the_eyes_of_the_serpent/proc/immobilize_target(mob/living/target, duration = 5 SECONDS)
 	ADD_TRAIT(target, TRAIT_IMMOBILIZED, DISCIPLINE_TRAIT(type))
 	RegisterSignals(target, list(COMSIG_ATOM_ATTACKBY, COMSIG_MOB_ITEM_ATTACK, COMSIG_PROJECTILE_PREHIT), PROC_REF(on_target_attacked))
-	if(do_after(owner, duration, target))
+	if(do_after(owner, duration, target, interaction_key = disc_interaction_key))
 		release_target(target)
 		return TRUE
 	else
@@ -60,16 +62,17 @@
 
 /datum/discipline_power/serpentis/the_eyes_of_the_serpent/can_activate_untargeted(alert)
 	. = ..()
+	if (!.)
+		return .
 	if (owner?.is_eyes_covered())
 		if (alert)
 			to_chat(owner, span_warning("You cannot use [name] with your eyes covered!"))
-		. = FALSE
-	return .
+		return FALSE
 
 /datum/discipline_power/serpentis/the_eyes_of_the_serpent/activate(mob/living/target)
 	. = ..()
 	target.face_atom(owner)
-	target.visible_message(span_hypnophrase("<b>[owner] hypnotizes [target] with [owner.p_their()] eyes!</b>"), span_warning("<b>[owner] hypnotizes you! Their words seem to become more convincing and hypnotic...</b>"))
+	target.visible_message(span_hypnophrase("<b>[owner] hypnotizes [target] with [owner.p_their()] eyes!</b>"), span_warning("<b>[owner] hypnotizes you! You can't seem to move or look away...</b>"))
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target
 		H.remove_overlay(POWERS_LAYER)
@@ -92,7 +95,7 @@
 	level = 2
 	check_flags = DISC_CHECK_CAPABLE | DISC_CHECK_IMMOBILE | DISC_CHECK_LYING
 	target_type = TARGET_LIVING
-	range = 6
+	range = 4 //CRIMSON EDIT LOWERED RANGE
 	effect_sound = 'modular_darkpack/modules/powers/sounds/tongue.ogg'
 	aggravating = TRUE
 	hostile = TRUE
@@ -103,11 +106,12 @@
 
 /datum/discipline_power/serpentis/the_tongue_of_the_asp/can_activate_untargeted(alert)
 	. = ..()
+	if (!.)
+		return .
 	if (owner?.is_mouth_covered())
 		if (alert)
 			to_chat(owner, span_warning("You cannot use [name] with your mouth covered!"))
-		. = FALSE
-	return .
+		return FALSE
 
 /datum/discipline_power/serpentis/the_tongue_of_the_asp/pre_activation_checks(mob/living/target)
 	. = ..()
@@ -119,9 +123,10 @@
 
 /datum/discipline_power/serpentis/the_tongue_of_the_asp/activate(mob/living/target)
 	. = ..()
-	target.adjust_blood_pool(-2)
-	target.apply_damage(12 * successes, AGGRAVATED)
-	owner.adjust_blood_pool(2)
+	var/blood_to_take = min(2, target.bloodpool) // CRIMSON EDIT ADDITION - Blood Drain Check
+	target.adjust_blood_pool(-blood_to_take) // CRIMSON EDIT CHANGE - ORIGINAL: target.adjust_blood_pool(-2)
+	target.apply_damage(6 * successes, AGGRAVATED)//CRIMSON GRID CHANGE LOWERED DAMAGE
+	owner.adjust_blood_pool(blood_to_take) // CRIMSON EDIT CHANGE - ORIGINAL: owner.adjust_blood_pool(2)
 	var/obj/item/ammo_casing/magic/tentacle/casing = new (get_turf(owner))
 	casing.fire_casing(target, owner, null, null, null, ran_zone(), 0,  owner)
 	qdel(casing)
@@ -139,18 +144,21 @@
 
 /datum/discipline_power/serpentis/the_skin_of_the_adder/pre_activation_checks()
 	. = ..()
+	//this needs a sprite
+	choice = tgui_alert(owner, "How do you manifest the scales along your body?", "Scales", list("Subtle", "Obvious"))
+	if(isnull(choice))
+		return FALSE
 	owner.adjust_blood_pool(-1)
 
 /datum/discipline_power/serpentis/the_skin_of_the_adder/activate()
 	. = ..()
-	//this needs a sprite
-	choice = tgui_alert(owner, "How do you manifest the scales along your body?", "Scales", list("Subtle", "Obvious"))
-	if(choice == "Obvious")
-		owner.st_add_stat_mod(STAT_INTIMIDATION, 2, "Serpentis") // 'reduce intimidation difficulties by two' placeholder
-		owner.st_add_stat_mod(STAT_STAMINA, 3, "Serpentis") // 'reduces all soak difficulty to 5' placeholder
-		ADD_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
-	else
-		owner.st_add_stat_mod(STAT_STAMINA, 2, "Serpentis") // permanently on with no downsides according to dav20. its staying at fort one bro
+	switch(choice)
+		if("Obvious")
+			owner.st_add_stat_mod(STAT_INTIMIDATION, 2, "Serpentis") // 'reduce intimidation difficulties by two' placeholder
+			owner.st_add_stat_mod(STAT_STAMINA, 3, "Serpentis") // 'reduces all soak difficulty to 5' placeholder
+			ADD_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
+		if("Subtle")
+			owner.st_add_stat_mod(STAT_STAMINA, 2, "Serpentis") // permanently on with no downsides according to dav20. its staying at fort one bro
 	ADD_TRAIT(owner, TRAIT_SERPENTIS_SKIN, DISCIPLINE_TRAIT(type)) //ideally this would either be blatantly obvious or not so much depending on the choice. I guess masq violating face trait will work for obvious.
 	owner.st_add_stat_clamp(STAT_APPEARANCE, 0, "Serpentis")
 	/*
@@ -160,12 +168,13 @@
 
 /datum/discipline_power/serpentis/the_skin_of_the_adder/deactivate()
 	. = ..()
-	if(choice == "Obvious")
-		owner.st_remove_stat_mod(STAT_INTIMIDATION, 2, "Serpentis")
-		owner.st_remove_stat_mod(STAT_STAMINA, 3, "Serpentis")
-		REMOVE_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
-	else
-		owner.st_remove_stat_mod(STAT_STAMINA, 2, "Serpentis")
+	switch(choice)
+		if("Obvious")
+			owner.st_remove_stat_mod(STAT_INTIMIDATION, 2, "Serpentis")
+			owner.st_remove_stat_mod(STAT_STAMINA, 3, "Serpentis")
+			REMOVE_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
+		if("Subtle")
+			owner.st_remove_stat_mod(STAT_STAMINA, 2, "Serpentis")
 	REMOVE_TRAIT(owner, TRAIT_SERPENTIS_SKIN, DISCIPLINE_TRAIT(type))
 	owner.st_remove_stat_clamp(STAT_APPEARANCE, "Serpentis")
 
@@ -178,17 +187,20 @@
 	check_flags = DISC_CHECK_IMMOBILE | DISC_CHECK_CAPABLE | DISC_CHECK_LYING
 	vitae_cost = 1
 	violates_masquerade = TRUE
+	deactivcation_violates_masquerade = TRUE
 	cancelable = TRUE
 	toggled = TRUE
 	duration_length = 0
 	cooldown_length = 30 SECONDS
+	disc_interaction_key = DOAFTER_TRANSFORMATION
 	var/datum/action/cooldown/spell/shapeshift/cobra/cobra_form
 
 /datum/discipline_power/serpentis/the_form_of_the_cobra/pre_activation_checks()
 	. = ..()
-	if(do_after(owner, 4 SECONDS))
+	if(do_after(owner, 3 FAST_TURNS, timed_action_flags = IGNORE_USER_LOC_CHANGE|IGNORE_HELD_ITEM, interaction_key = disc_interaction_key))
 		return TRUE
 	else
+		to_chat(owner, span_warning("You are unable to transform!"))
 		return FALSE
 
 /datum/discipline_power/serpentis/the_form_of_the_cobra/activate()
@@ -204,11 +216,11 @@
 
 /datum/discipline_power/serpentis/the_form_of_the_cobra/deactivate()
 	UnregisterSignal(owner, COMSIG_LIVING_RETURNED_FROM_SHAPESHIFT)
-	. = ..()
 	cobra_form.Remove(owner)
 	QDEL_NULL(cobra_form)
-	owner.Stun(1.5 SECONDS)
-	owner.do_jitter_animation(3 SECONDS)
+	. = ..()
+	owner.Immobilize(1 FAST_TURNS)
+	owner.do_jitter_animation(1 FAST_TURNS)
 
 /datum/action/cooldown/spell/shapeshift/cobra
 	name = "Cobra"
@@ -222,8 +234,11 @@
 	cooldown_time = 5 SECONDS
 	revert_on_death = TRUE
 	die_with_shapeshifted_form = FALSE
-	possible_shapes = list(/mob/living/basic/cobra,
-	/mob/living/basic/cobra/typhon)
+	owner_has_control = FALSE
+	possible_shapes = list(
+		/mob/living/basic/cobra,
+		/mob/living/basic/cobra/typhon
+	)
 
 /mob/living/basic/cobra
 	name = "cobra form"
@@ -232,15 +247,29 @@
 	icon_state = "cobra"
 	icon_living = "cobra"
 	mob_biotypes = MOB_ORGANIC | MOB_HUMANOID
-	speed = -1
+	speed = -0.4 //CRIMSON GRID EDIT - original mob speed = -1
 	maxHealth = 300
 	health = 300
 	melee_damage_lower = 30
 	melee_damage_upper = 30
+
+	var/poison_reagent = /datum/reagent/toxin/viperspider
+	var/venom_dose = 5
+//CRIMSON GRID ADDATIONS START - lowers cobra melee swing speed, adds armor penetration,no slow down drag and changes their visual attacks
+	melee_attack_cooldown = 10
+	armour_penetration = 25
+	slowed_by_drag = FALSE
+	attack_vis_effect = ATTACK_EFFECT_BITE
+//CRMISON GRID ADDTION END
 	attack_verb_continuous = "slashes"
 	attack_verb_simple = "slash"
 	attack_sound = 'sound/items/weapons/slash.ogg'
 	pixel_w = -8
+
+/mob/living/basic/cobra/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/swing_attack) //CRIMSON GRID ADDTION - adds swing attacks
+	AddElement(/datum/element/venomous, poison_reagent, venom_dose)
 
 /mob/living/basic/cobra/typhon
 	name = "Typhonic beast"
@@ -248,6 +277,7 @@
 	icon = 'modular_darkpack/modules/deprecated/icons/icons.dmi'
 	icon_state = "protean4"
 	icon_living = "protean4"
+	attack_vis_effect = ATTACK_EFFECT_CLAW //CRIMSON GRID ADDITION - jackal man is all claw and no bite
 	mob_size = MOB_SIZE_LARGE
 	pixel_w = 0
 	initial_size = 1.4
@@ -266,10 +296,11 @@
 	vitae_cost = 0
 
 	violates_masquerade = TRUE
+	frenzy_usable = FALSE
 
 	cooldown_length = 20 SECONDS
 
-	var/obj/item/urn/urn
+	var/obj/item/storage/urn/urn
 
 /datum/discipline_power/serpentis/the_heart_of_darkness/activate()
 	. = ..()
@@ -296,22 +327,36 @@
 		qdel(urn)
 		urn = null
 
-/obj/item/urn
+/obj/item/storage/urn
 	name = "organ urn"
 	desc = "Stores some precious organs..."
 	icon = 'modular_darkpack/modules/powers/icons/serpentis.dmi'
 	icon_state = "urn"
+	storage_type = /datum/storage/urn
 	var/mob/living/own
 
-/obj/item/urn/attackby(obj/item/I, mob/living/user, params)
+/obj/item/storage/urn/attackby(obj/item/I, mob/living/user, params)
 	. = ..()
 	qdel(src)
 
-/obj/item/urn/attack_self(mob/user)
+/obj/item/storage/urn/attack_self(mob/user)
 	. = ..()
+	balloon_alert(user, "breaking urn...")
+	if(!do_after(user, 3 SECONDS, src, timed_action_flags = IGNORE_USER_LOC_CHANGE|HIDE_INTERACTION))
+		return
 	qdel(src)
 
-/obj/item/urn/Destroy()
-	. = ..()
+/obj/item/storage/urn/Destroy(force)
 	if(own)
 		own.death()
+	own = null
+	return ..()
+
+///The Urn storage datum, which can hold organs and nothing else.
+/datum/storage/urn
+	max_total_storage = 18
+	max_slots = 6
+
+/datum/storage/urn/New(atom/parent, max_slots, max_specific_storage, max_total_storage, rustle_sound, remove_rustle_sound)
+	. = ..()
+	set_holdable(/obj/item/organ)

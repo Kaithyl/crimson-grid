@@ -253,7 +253,6 @@ export type PreferencesMenuData = {
   selected_quirks: string[];
   selected_personalities: typePath[] | null;
   max_personalities: number;
-  mood_enabled: BooleanLike;
   splat_disallowed_quirks: string[]; // DARKPACK EDIT CHANGE - SPLATS
   // DARKPACK EDIT ADD START - DISCIPLINES
   discipline_levels: Record<string, number>;
@@ -263,6 +262,7 @@ export type PreferencesMenuData = {
   discipline_points_spent: number;
   discipline_tier: string;
   discipline_tier_details: string;
+  discipline_disallowed_quirks: string[];
   is_trusted: BooleanLike;
   player_whitelists: string[]; // DARKPACK EDIT ADD - WHITELIST
   clan_names_to_key: Record<string, string>; // DARKPACK EDIT ADD - WHITELIST

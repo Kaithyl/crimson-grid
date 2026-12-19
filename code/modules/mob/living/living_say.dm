@@ -67,6 +67,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	RADIO_KEY_CAMARILLA = RADIO_CHANNEL_CAMARILLA,
 	RADIO_KEY_ANARCH = RADIO_CHANNEL_ANARCH,
 	RADIO_KEY_ENDRON = RADIO_CHANNEL_ENDRON,
+	RADIO_KEY_CORAX = RADIO_CHANNEL_CORAX,
 	"с" = RADIO_CHANNEL_POLICE,
 	"м" = RADIO_CHANNEL_CLINIC,
 	"т" = RADIO_CHANNEL_MILITARY,
@@ -74,6 +75,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	"б" = RADIO_CHANNEL_ANARCH,
 	"д" = RADIO_CHANNEL_ENDRON,
 	// DARKPACK EDIT ADD END
+
+	// CRIMSON EDIT ADD START - 495
+	RADIO_KEY_NPS_RANGERS = RADIO_CHANNEL_NPS_RANGERS,
+	"п" = RADIO_CHANNEL_NPS_RANGERS
+	// CRIMSON EDIT ADD END - 495
 ))
 
 /**
@@ -189,7 +195,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 			message_range = 1
 			// this is where deathgasping is processed
 			if(stat == HARD_CRIT)
-				var/health_diff = round(-HEALTH_THRESHOLD_DEAD + health)
+				var/health_diff = round(-dead_threshold + health)
 				// If we cut our message short, abruptly end it with a-..
 				var/message_len = length_char(message)
 				message = copytext_char(message, 1, health_diff) + "[message_len > health_diff ? "-.." : "..."]"
@@ -363,7 +369,8 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 			if(deaf_message)
 				deaf_type = MSG_VISUAL
 				message = deaf_message
-				return show_message(message, MSG_VISUAL, deaf_message, deaf_type, avoid_highlight)
+				show_message(message, MSG_VISUAL, deaf_message, deaf_type, avoid_highlight)
+				return FALSE // Return false so TTS doesn't attempt to read this message.
 			return FALSE
 		// Out of message range but within eavesdrop range - alter displayed message
 		if(outside_dist > 0)

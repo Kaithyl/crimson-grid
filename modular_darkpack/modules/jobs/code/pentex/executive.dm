@@ -15,7 +15,7 @@
 	outfit = /datum/outfit/job/vampire/executive
 
 	alt_titles = list(
-		"Endron Executive",
+		JOB_PENTEX_EXEC,
 		"Endron Regional Manager",
 		"Endron Manager",
 		"Endron Marketing Director",
@@ -36,13 +36,7 @@
 		/datum/job_department/pentex,
 	)
 
-	known_contacts = list(
-		JOB_PENTEX_LEAD,
-		JOB_PENTEX_AFFAIRS,
-		JOB_PENTEX_SEC_CHIEF,
-		JOB_PENTEX_EMPLOYEE,
-		JOB_PENTEX_SEC
-	)
+	tgui_icon = FA_ICON_VIRUSES
 
 	paycheck = PAYCHECK_COMMAND
 	paycheck_department = ACCOUNT_SEC

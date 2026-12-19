@@ -51,7 +51,7 @@
 #define RADIO_TOKEN_ENTERTAINMENT ":p"
 #define RADIO_COLOR_ENTERTAIMENT "#79c5a8"
 
-#define STATUS_DISPLAY_RELAY "Captain-Cast"
+#define STATUS_DISPLAY_RELAY "City-Cast" // DARKPACK EDIT CHANGE - Despess
 
 #define RADIO_CHANNEL_SYNDICATE "Syndicate"
 #define RADIO_KEY_SYNDICATE "t"
@@ -99,7 +99,19 @@
 #define RADIO_TOKEN_ENDRON ":d"
 #define RADIO_COLOR_ENDRON "#ff4800"
 
+#define RADIO_CHANNEL_CORAX "Helios"
+#define RADIO_KEY_CORAX "x"
+#define RADIO_TOKEN_CORAX ":x"
+#define RADIO_COLOR_CORAX "#1d307c"
+
 // DARKPACK EDIT ADD END
+
+// CRIMSON EDIT ADD START - 495
+#define RADIO_CHANNEL_NPS_RANGERS "Rangers"
+#define RADIO_KEY_NPS_RANGERS "g"
+#define RADIO_COLOR_NPS_RANGERS "#87ae73"
+#define NETWORK_NPS_RANGERS "NPS Rangers Network"
+// CRIMSON EDIT ADD END - 495
 
 #define RADIO_CHANNEL_CTF_RED "Red Team"
 #define RADIO_COLOR_CTF_RED "#ff0000"
@@ -159,7 +171,12 @@
 #define FREQ_CAMARILLA 1507 // Camarilla comms frequency, purple
 #define FREQ_ANARCH 1509 // Anarch comms frequency, dark orange
 #define FREQ_ENDRON 1511 // Endron comms frequency, orange
+#define FREQ_CORAX 1515 // CRIMSON EDIT CHANGE: NPS user 1513 on CG, problem from DarkPack 1781 that needs fixing. Original: #define FREQ_CORAX 1513 // Corax comms frequency, blueish purple
 // DARKPACK EDIT ADD END
+
+// CRIMSON EDIT ADD START - 495
+#define FREQ_NPS_RANGERS 1513 // NPS Rangers comms frequency, sage green
+// CRIMSON EDIT ADD END - 495
 
 #define MAX_FREE_FREQ 1599 // -------------------------------------------------
 
@@ -215,3 +232,13 @@
 /// Past this amount of compression, the resulting gibberish will actually
 /// replace characters, making it even harder to understand.
 #define COMPRESSION_REPLACE_CHARACTER_THRESHOLD 30
+
+// Voice description defines (mainly used to indicate gender at the moment).
+/// Description for a plural voice.
+#define VOICE_DESCRIPTION_PLURAL "Their voice sounds gender neutral."
+/// Description for a gender neutral voice.
+#define VOICE_DESCRIPTION_NEUTER "Its voice sounds gender neutral."
+/// Description for a feminine voice.
+#define VOICE_DESCRIPTION_FEMININE "Her voice sounds feminine."
+/// Description for a masculine voice.
+#define VOICE_DESCRIPTION_MASCULINE "His voice sounds masculine."

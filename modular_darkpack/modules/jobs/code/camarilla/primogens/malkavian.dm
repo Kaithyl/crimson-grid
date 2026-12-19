@@ -15,28 +15,17 @@
 
 	display_order = JOB_DISPLAY_ORDER_MALKAVIAN
 	departments_list = list(
-		///datum/job_department/clinic, CRIMSON EDIT REMOVAL - #206
+		/datum/job_department/clinic,
 		/datum/job_department/camarilla,
 	)
+
+	tgui_icon = FA_ICON_CROWN
 
 	minimal_generation = 12
 	minimum_immortal_age = 5 // Actually Malkavian Primo is whoever showed for work that day. Crazy bunch.
 	minimum_masquerade = 5
 	allowed_splats = list(SPLAT_KINDRED)
 	allowed_clans = list(VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_DOMINATE_MALKAVIAN)
-
-	known_contacts = list(
-		JOB_PRINCE,
-		JOB_SHERIFF,
-		JOB_SENESCHAL,
-		JOB_HARPY,
-		JOB_PRIMOGEN_BANU_HAQIM,
-		JOB_PRIMOGEN_TOREADOR,
-		JOB_PRIMOGEN_LASOMBRA,
-		JOB_PRIMOGEN_VENTRUE,
-		JOB_PRIMOGEN_NOSFERATU,
-		JOB_CHANTRY_REGENT
-	)
 
 /datum/outfit/job/vampire/malkav
 	name = JOB_PRIMOGEN_MALKAVIAN
@@ -50,4 +39,10 @@
 	shoes = /obj/item/clothing/shoes/vampire/jackboots
 	head = /obj/item/clothing/head/vampire/malkav
 	l_pocket = /obj/item/smartphone/malkavian_primo
-	backpack_contents = list(/obj/item/vamp/keys/malkav/primogen=1, /obj/item/card/credit/elder=1, /obj/item/card/whip, /obj/item/card/steward, /obj/item/card/myrmidon)
+	backpack_contents = list(
+		/obj/item/vamp/keys/malkav/primogen = 1,
+		/obj/item/card/credit/elder = 1,
+		/obj/item/card/whip,
+		/obj/item/card/steward,
+		/obj/item/card/myrmidon,
+	)

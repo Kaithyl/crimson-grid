@@ -13,15 +13,11 @@
 		/datum/job_department/giovanni,
 	)
 
-	known_contacts = list(
-		JOB_CAPO,
-		JOB_LA_SQUADRA,
-		JOB_LA_FAMIGLIA
-	)
+	tgui_icon = FA_ICON_MONEY_BILL_1_WAVE
 
 	allowed_splats = list(SPLAT_GHOUL, SPLAT_NONE, SPLAT_KINDRED)
 	allowed_clans = list(VAMPIRE_CLAN_CAITIFF)
-	maximal_generation = 8 // Crimson Grid Edit - Lock Adjustments - Was 9
+	maximal_generation = 9
 	maximum_immortal_age = 200
 	description = "Your family is a strange one. Maybe you are strange too, because sitting next to your great uncles as an equal is something you are greatly interested in."
 	minimum_masquerade = 0
@@ -35,7 +31,7 @@
 	shoes = /obj/item/clothing/shoes/vampire
 	l_pocket = /obj/item/smartphone/giovanni_famiglia
 	r_pocket = /obj/item/vamp/keys/giovanni
-	backpack_contents = list(/obj/item/card/credit=1)
+	backpack_contents = list(/obj/item/card/credit = 1)
 
 /datum/outfit/job/vampire/famiglia/post_equip(mob/living/carbon/human/H)
 	. = ..()

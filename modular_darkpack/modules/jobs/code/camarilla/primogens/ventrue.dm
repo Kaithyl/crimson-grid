@@ -18,24 +18,13 @@
 		/datum/job_department/camarilla,
 	)
 
+	tgui_icon = FA_ICON_CROWN
+
 	minimal_generation = 12
 	minimum_immortal_age = 50
 	minimum_masquerade = 5
 	allowed_splats = list(SPLAT_KINDRED)
 	allowed_clans = list(VAMPIRE_CLAN_VENTRUE)
-
-	known_contacts = list(
-		JOB_PRINCE,
-		JOB_SHERIFF,
-		JOB_SENESCHAL,
-		JOB_HARPY,
-		JOB_PRIMOGEN_BANU_HAQIM,
-		JOB_PRIMOGEN_TOREADOR,
-		JOB_PRIMOGEN_LASOMBRA,
-		JOB_PRIMOGEN_MALKAVIAN,
-		JOB_PRIMOGEN_NOSFERATU,
-		JOB_CHANTRY_REGENT
-	)
 
 /datum/outfit/job/vampire/ventrue
 	name = JOB_PRIMOGEN_VENTRUE

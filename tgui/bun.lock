@@ -81,6 +81,17 @@
         "tgui-core": "^6.1.1",
       },
     },
+    "packages/tgui-lobby": {
+      "name": "tgui-lobby",
+      "version": "1.0.0",
+      "dependencies": {
+        "common": "workspace:*",
+        "react": "^19.1.0",
+        "react-dom": "^19.1.0",
+        "tgui": "workspace:*",
+        "tgui-core": "^6.1.1",
+      },
+    },
     "packages/tgui-panel": {
       "name": "tgui-panel",
       "version": "6.0.0",
@@ -1097,6 +1108,8 @@
     "tgui-dev-server": ["tgui-dev-server@workspace:packages/tgui-dev-server"],
 
     "tgui-escape-menu": ["tgui-escape-menu@workspace:packages/tgui-escape-menu"],
+
+    "tgui-lobby": ["tgui-lobby@workspace:packages/tgui-lobby"],
 
     "tgui-panel": ["tgui-panel@workspace:packages/tgui-panel"],
 

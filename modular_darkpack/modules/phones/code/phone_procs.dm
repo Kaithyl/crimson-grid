@@ -56,16 +56,18 @@
 	if(current_state == PHONE_AVAILABLE)
 		dialed_number = null
 		incoming_phone_number = null
+	if(current_state == PHONE_CALLING)
+		START_PROCESSING(SSprocessing, src)
+
 	if(current_state == PHONE_RINGING)
 		START_PROCESSING(SSprocessing, src)
 		if(ringer)
-			add_shared_particles(/particles/phone_ringing, particle_flags = PARTICLE_ATTACH_MOB)
-
+			add_shared_particles(/particles/phone_ringing, "phone_ringing", particle_flags = PARTICLE_ATTACH_MOB)
 	else if(current_state == PHONE_IN_CALL || current_state == PHONE_AVAILABLE)
 		if(phone_ringing_timer)
 			deltimer(phone_ringing_timer)
 			phone_ringing_timer = null
-		remove_shared_particles(/particles/phone_ringing, delete_on_empty = FALSE)
+		remove_shared_particles("phone_ringing", delete_on_empty = FALSE)
 		STOP_PROCESSING(SSprocessing, src)
 
 /obj/item/smartphone/proc/check_missing_sim_card(mob/user)
@@ -87,7 +89,13 @@
 
 // Used for when the calling phone starts a phone call.
 /obj/item/smartphone/proc/start_phone_call(mob/user, called_phone_number)
+	var/turf/our_turf = get_turf(src)
+
 	if(check_missing_sim_card(user))
+		return
+
+	if(SSmapping.level_trait(our_turf.z, ZTRAIT_NO_SIGNAL))
+		balloon_alert(user, "no signal!")
 		return
 
 	var/obj/item/smartphone/calling_smartphone = SSphones.get_phone_from_number(called_phone_number)
@@ -130,9 +138,11 @@
 
 // Used for when the receiving phone gets a notification that they are being called by incoming_phone_number.
 /obj/item/smartphone/proc/receive_phone_call()
-	set_phone_state(PHONE_RINGING)
-	phone_ringing_timer = addtimer(CALLBACK(src, PROC_REF(miss_phone_call)), TIME_TO_RING, TIMER_STOPPABLE | TIMER_DELETE_ME)
-	add_phone_call_history(PHONE_CALL_RECEIVED, PHONE_CALL_RECEIVED_TOOLTIP)
+	var/turf/our_turf = get_turf(src)
+	if(!SSmapping.level_trait(our_turf.z, ZTRAIT_NO_SIGNAL))
+		set_phone_state(PHONE_RINGING)
+		phone_ringing_timer = addtimer(CALLBACK(src, PROC_REF(miss_phone_call)), TIME_TO_RING, TIMER_STOPPABLE | TIMER_DELETE_ME)
+		add_phone_call_history(PHONE_CALL_RECEIVED, PHONE_CALL_RECEIVED_TOOLTIP)
 
 // Used for when the receiving phone fails to pick up the phone call in time.
 /obj/item/smartphone/proc/miss_phone_call()
@@ -179,7 +189,8 @@
 	if(ringer)
 		// playsound(src, 'modular_darkpack/modules/phones/sounds/text_receive.ogg', 50, TRUE, 0, 2) // This could prob use a better notification // CRIMSON EDIT REMOVAL
 		play_notification_sound() // CRIMSON EDIT ADDITION
-	balloon_alert_to_viewers("[app]:[title]", vision_distance = SAMETILE_MESSAGE_RANGE)
+	if(vibration || ringer)
+		balloon_alert_to_viewers("[app]:[title]", vision_distance = SAMETILE_MESSAGE_RANGE)
 
 #undef VIBRATION_LOOP_DURATION
 
@@ -205,10 +216,12 @@
 	set_phone_state(PHONE_IN_CALL)
 	calling_smartphone.set_phone_state(PHONE_IN_CALL)
 
+	// turn masq stuff on
+	toggle_masquerade_sensitivity(TRUE)
+	calling_smartphone.toggle_masquerade_sensitivity(TRUE)
+
 	phone_radio.canhear_range = 1
 	calling_smartphone.phone_radio.canhear_range = 1
-	muted = FALSE
-	calling_smartphone.muted = FALSE
 
 // Internal only proc, used for ending a calll connection.
 /obj/item/smartphone/proc/terminate_call_connection()
@@ -235,17 +248,25 @@
 	set_phone_state(PHONE_AVAILABLE)
 	calling_smartphone.set_phone_state(PHONE_AVAILABLE)
 
-// Internal only proc, used for setting a phone's internal radio.
+	// turn masq stuff off
+	toggle_masquerade_sensitivity(FALSE)
+	calling_smartphone.toggle_masquerade_sensitivity(FALSE)
+
+// Internal only proc, used for setting a phone's internal radio when accepting and terminating calls.
 /obj/item/smartphone/proc/set_phone_radio(enabled)
 	PROTECTED_PROC(TRUE)
 
 	if(enabled)
 		phone_radio.set_frequency(secure_frequency)
-		phone_radio.set_broadcasting(TRUE)
-		phone_radio.set_listening(TRUE)
+		phone_radio.should_be_broadcasting = TRUE
+		phone_radio.should_be_listening = TRUE
+		phone_radio.set_on(TRUE)
 	else
 		phone_radio.set_frequency(0)
 		phone_radio.set_broadcasting(FALSE)
 		phone_radio.set_listening(FALSE)
 	phone_radio.recalculateChannels()
 
+/obj/item/radio/phone/can_receive(input_frequency, list/levels)
+	if(!SSmapping.level_trait(z, ZTRAIT_NO_SIGNAL))
+		return ..(input_frequency, RADIO_NO_Z_LEVEL_RESTRICTION) // without this, phones only work on their own map

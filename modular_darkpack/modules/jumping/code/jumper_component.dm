@@ -110,6 +110,19 @@
 
 	var/adjusted_jump_range = clamp((BASE_JUMP_DISTANCE + 0.75 + max(0,(strength -1)) * 0.5 + athletics), 1, 6)
 
+	// WEREWOLF
+	var/datum/status_effect/hares_leap/hares_leap = jumper.has_status_effect(/datum/status_effect/hares_leap)
+	if(hares_leap)
+		adjusted_jump_range *= hares_leap.jump_modifier
+
+	//CRIMSON GRID EDIT - Tlacique Puma, Jaguar, and Floppa Cat PR
+	if(istype(jumper, /mob/living/basic/pet/cat/protean/puma))
+		adjusted_jump_range *= 3
+	// CRIMSON EDIT ADD - allow protean cats to leap
+	else if(istype(jumper, /mob/living/basic/pet/cat/protean))
+		adjusted_jump_range *= 1.5
+	// CRIMSON EDIT ADD - allow protean cats to leap
+
 	var/distance = get_dist(jumper.loc, target)
 	var/turf/adjusted_target = target
 	if(distance > adjusted_jump_range)
@@ -153,11 +166,11 @@
 	for(var/mob/living/shaken_person in range(2, jumper)) //CRIMSON GRID EDIT - Reworks the Implimentation of stun jumps - Original: 	for(var/mob/living/shaken_person in range(5, jumper))
 		if(shaken_person == jumper)
 			continue
-		shaken_person.Stun(20)
+		//shaken_person.Stun(20) //CRIMSON GRID EDIT
 		shaken_person.do_stagger_animation(60) //CRIMSON GRID ADDITION - Reworks the implimentation of stun jumps
 		var/distance = get_dist(shaken_person, jumper)
 		shake_camera(shaken_person, max(6-distance), max(4-distance, 1))
-	jumper.Stun(10)
+	//jumper.Stun(10) //CRIMSON GRID EDIT
 	shake_camera(jumper, 4, 3)
 
 	SEND_SIGNAL(jumper, COMSIG_MASQUERADE_VIOLATION)

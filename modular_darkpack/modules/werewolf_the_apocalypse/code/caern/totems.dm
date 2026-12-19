@@ -130,7 +130,7 @@
 
 	if(friendly_tribes)
 		var/datum/splat/werewolf/friends_splat = get_werewolf_splat(potential_friend)
-		if(!friends_splat) // RN the only totem effect relys on a werewolf splat
+		if(!(friends_splat?.tribe)) // RN the only totem effect relys on a werewolf splat
 			return FALSE
 		if(!(friends_splat.tribe?.name in friendly_tribes))
 			return FALSE
@@ -194,6 +194,20 @@
 		var/turf/kickout_turf = get_turf(landmark)
 		stinky_guy.forceMove(kickout_turf)
 		break
+
+///---------------- Corax Totem Beginning: Crimson Grid Addition - Credits to SugarLooped for the Amazing Art!!
+
+/obj/structure/werewolf_totem/corax
+	desc = "Gives power to all Corax of this Nest."
+	icon_state = "corax" // This should be changed in the future for a modularized icon
+	base_icon_state = "corax" // This should be changed in the future for a modularized icon
+	light_color = "#f7f300"
+
+/obj/structure/werewolf_totem/corax/is_friend_of_totem(mob/living/potential_friend)
+	return !!get_corax_splat(potential_friend)
+
+
+///---------------- Corax Totem End: Crimson Grid Addition - Credits to SugarLooped for the Amazing Art!!
 
 /obj/structure/werewolf_totem/wendigo
 	name = "\improper " + TRIBE_GALESTALKERS + " totem"

@@ -17,17 +17,21 @@
 // eg: 10*0.5 = 5 deciseconds of delay
 // DOES NOT EFFECT THE BASE 1 DECISECOND DELAY OF NEXT_CLICK
 
-/mob/proc/changeNext_move(num)
+/mob/proc/changeNext_move(num, atom/fired_from) // CRIMSON EDIT CHANGE - add fired_from - ORIGINAL: /mob/proc/changeNext_move(num)
 	next_move = world.time + ((num+next_move_adjust)*next_move_modifier)
 
-/mob/living/changeNext_move(num)
+/mob/living/changeNext_move(num, atom/fired_from) // CRIMSON EDIT CHANGE - add fired_from - ORIGINAL: /mob/living/changeNext_move(num)
 	var/mod = next_move_modifier
 	var/adj = next_move_adjust
 	for(var/datum/status_effect/effect as anything in status_effects)
-		mod *= effect.nextmove_modifier()
+		mod *= effect.nextmove_modifier(fired_from) // CRIMSON EDIT CHANGE - add fired_from - ORIGINAL: mod *= effect.nextmove_modifier()
 		adj += effect.nextmove_adjust()
 	next_move = world.time + ((num + adj)*mod)
 	SEND_SIGNAL(src, COMSIG_LIVING_CHANGENEXT_MOVE, next_move, num)
+
+/mob/living/proc/change_next_special_move(num)
+	changeNext_move(num)
+	last_special = world.time + num
 
 /**
  * Before anything else, defer these calls to a per-mobtype handler.  This allows us to
@@ -190,18 +194,19 @@
 	SHOULD_BE_PURE(TRUE)
 	if(!isturf(loc)) //This only makes sense for things directly on turfs for now
 		return FALSE
-	var/turf/T = get_turf_pixel(src)
-	if(!T)
+	var/turf/click_loc = get_turf_pixel(src)
+	if(isnull(click_loc))
 		return FALSE
-	for(var/atom/movable/AM in T)
-		if(AM.flags_1 & PREVENT_CLICK_UNDER_1 && AM.density && AM.layer > layer)
+	for(var/atom/movable/blocker as anything in click_loc)
+		if(!blocker.density || !(blocker.flags_1 & PREVENT_CLICK_UNDER_1))
+			continue
+		if(COMPARE_LAYERS(blocker.layer, src.layer))
 			return TRUE
 	return FALSE
 
 /turf/IsObscured()
-	for(var/item in src)
-		var/atom/movable/AM = item
-		if(AM.flags_1 & PREVENT_CLICK_UNDER_1)
+	for(var/atom/movable/blocker as anything in src)
+		if(blocker.flags_1 & PREVENT_CLICK_UNDER_1)
 			return TRUE
 	return FALSE
 
@@ -281,6 +286,9 @@
 
 /atom/movable/IsContainedAtomAccessible(atom/contained, atom/movable/user)
 	return !!atom_storage
+
+/mob/living/IsContainedAtomAccessible(atom/contained, atom/movable/user)
+	return !!contained.atom_storage
 
 /atom/proc/DirectAccess()
 	return list(src, loc)
@@ -387,7 +395,7 @@
 	. = SEND_SIGNAL(src, COMSIG_MOB_MIDDLECLICKON, A, params)
 	if(. & COMSIG_MOB_CANCEL_CLICKON)
 		return
-	//swap_hand() DARKPACK EDIT REMOVAL - Swapping hands on middle click removed.
+	// cycle_hand(WEST, FALSE) // DARKPACK EDIT REMOVAL - (Swapping hands on middle click removed.)
 
 /**
  * Shift click
@@ -493,9 +501,8 @@
 	var/list/modifiers = params2list(params)
 	// DARKPACK EDIT REMOVAL START - (remove middle click swapping hands.)
 	/*
-	if(LAZYACCESS(modifiers, MIDDLE_CLICK) && iscarbon(usr))
-		var/mob/living/carbon/C = usr
-		C.swap_hand()
+	if(LAZYACCESS(modifiers, MIDDLE_CLICK) && ismob(usr))
+		usr.cycle_hand(WEST, FALSE)
 	else
 		var/turf/click_turf = parse_caught_click_modifiers(modifiers, get_turf(usr.client ? usr.client.eye : usr), usr.client)
 		if (click_turf)

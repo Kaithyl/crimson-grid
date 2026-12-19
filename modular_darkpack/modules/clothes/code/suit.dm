@@ -336,6 +336,24 @@
 	name = "Federal Bureau of Investigation jacket"
 	desc = "\"FBI OPEN UP!!\""
 	icon_state = "fbi"
+	armor_type = /datum/armor/armored_jackets // CRIMSON EDIT CHANGE - Original: armor_type = /datum/armor/vampire_jacket
+
+/obj/item/clothing/suit/vampire/jacket/cropped
+	name = "cropped black leather jacket"
+	desc = "A slightly more skimpy version of the classic punk-wear. Provides some kind of protection."
+	icon_state = "jacket1_cut"
+	armor_type = /datum/armor/vampire_jacket
+
+/obj/item/clothing/suit/vampire/jacket/red
+	name = "red leather jacket"
+	desc = "True clothing for any punk. Provides some kind of protection."
+	icon_state = "jacket3"
+	armor_type = /datum/armor/vampire_jacket
+
+/obj/item/clothing/suit/vampire/jacket/cropped/red
+	name = "cropped red leather jacket"
+	desc = "A slightly more skimpy version of the classic punk-wear. Provides some kind of protection."
+	icon_state = "jacket3_cut"
 	armor_type = /datum/armor/vampire_jacket
 
 /obj/item/clothing/suit/vampire/jacket/punk
@@ -368,7 +386,8 @@
 	wound = 35
 
 /obj/item/clothing/suit/vampire/jacket/better/armored
-	name = "armored leather jacket"
+	name = "leather jacket" // CRIMSON EDIT CHANGE - Original: name = "armored leather jacket"
+	desc = "A jacket of some sort, this one feels a bit more tougher and has some sort of protective lining." // CRIMSON EDIT ADD - Less Conspicuous Armor
 	armor_type = /datum/armor/armored_jackets
 
 /datum/armor/armored_jackets
@@ -383,13 +402,15 @@
 	wound = 25
 
 /obj/item/clothing/suit/vampire/trench/alt/armored
-	name = "armored brown trenchcoat"
+	name = "brown trenchcoat" // CRIMSON EDIT CHANGE - Original: name = "armored brown trenchcoat"
+	desc = "A jacket of some sort, this one feels a bit more tougher and has some sort of protective lining." // CRIMSON EDIT ADD - Less Conspicuous Armor
 	icon_state = "trench2"
 	max_integrity = 400
 	armor_type = /datum/armor/armored_jackets
 
 /obj/item/clothing/suit/vampire/trench/armored
-	name = "armored black trenchcoat"
+	name = "black trenchcoat" // CRIMSON EDIT CHANGE - Original: name = "armored black trenchcoat"
+	desc = "A jacket of some sort, this one feels a bit more tougher and has some sort of protective lining." // CRIMSON EDIT ADD - Less Conspicuous Armor
 	max_integrity = 400
 	armor_type = /datum/armor/armored_jackets
 
@@ -468,6 +489,20 @@
 	name = "police duty vest"
 	icon_state = "pdvest"
 	desc = "Lightweight, bulletproof vest with SFPD markings, tailored for active duty."
+	// CRIMSON EDIT ADD START - POLICE EQUIPMENT
+	allowed = list(
+		/obj/item/card/id,
+		/obj/item/flashlight,
+		/obj/item/melee/baton,
+		/obj/item/restraints/handcuffs,
+		/obj/item/gun/ballistic/shotgun/vampire,
+		/obj/item/gun/ballistic/automatic/darkpack/autoshotgun,
+		/obj/item/gun/ballistic/shotgun/spas12,
+		/obj/item/gun/ballistic/shotgun/vamp_remington,
+		/obj/item/gun/ballistic/automatic/darkpack/ar15
+
+	)
+	// CRIMSON EDIT ADD END - POLICE EQUIPMENT
 	custom_price = 50
 
 /obj/item/clothing/suit/vampire/vest/police/fbivest
@@ -530,7 +565,7 @@
 	wound = 50
 
 /obj/item/clothing/suit/vampire/bogatyr
-	name = "bone armor"
+	name = "regal armor" // CRIMSON EDIT CHANGE - Original: name = "bone armor"
 	desc = "A regal set of armor made of unknown materials."
 	icon_state = "bogatyr_armor_light"
 	body_parts_covered = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
@@ -543,18 +578,18 @@
 	armor_type = /datum/armor/bulletproof_vest
 
 /obj/item/clothing/suit/vampire/bogatyr/captain
-	name = "golden bone armor"
+	name = "golden regal armor" // CRIMSON EDIT CHANGE - Original: name = "golden bone armor"
 	icon_state = "bogatyr_captain_armor"
 	armor_type = /datum/armor/highly_protective_vest
 
 /obj/item/clothing/suit/vampire/bogatyr/captain/heavy // ! Craftable only.
-	name = "reinforced golden bone armor"
+	name = "reinforced golden regal armor" // CRIMSON EDIT CHANGE - Original: name = "reinforced golden bone armor"
 	armor_type = /datum/armor/eod_suit
 	w_class = WEIGHT_CLASS_BULKY
 	slowdown = 1
 
 /obj/item/clothing/suit/vampire/bogatyr/heavy
-	name = "heavy bone harness"
+	name = "heavy regal harness" // CRIMSON EDIT CHANGE - Original: name = "heavy bone harness"
 	icon_state = "bogatyr_armor"
 	armor_type = /datum/armor/eod_suit
 	w_class = WEIGHT_CLASS_BULKY
@@ -572,7 +607,7 @@
 
 /obj/item/clothing/suit/vampire/labcoat/director
 	name = "clinic director's labcoat"
-	desc = "Special labcoat for clinic director with Saint John Clinic's emblems."
+	desc = "Special labcoat for clinic director with Saint John's Clinic emblems."
 	icon_state = "director"
 
 /obj/item/clothing/suit/vampire/fancy_gray
@@ -624,13 +659,13 @@
 //Pentex Overwear
 /obj/item/clothing/suit/vampire/pentex_labcoat
 	name = "\improper " + MAIN_EVIL_COMPANY + " labcoat"
-	desc = "A crisp white labcoat. This one has the " + MAIN_EVIL_COMPANY + " International logo stiched onto the breast!"
+	desc = "A crisp white labcoat. This one has the " + MAIN_EVIL_COMPANY + " logo stiched onto the breast!"
 	icon_state = "pentex_closedlabcoat"
 	armor_type = /datum/armor/labcoat
 
 /obj/item/clothing/suit/vampire/pentex_labcoat_alt
 	name = "\improper " + MAIN_EVIL_COMPANY + " labcoat"
-	desc = "A crisp white labcoat. This one has a green trim and the " + MAIN_EVIL_COMPANY + " International logo stiched onto the breast!"
+	desc = "A crisp white labcoat. This one has a green trim and the " + MAIN_EVIL_COMPANY + " logo stiched onto the breast!"
 	icon_state = "pentex_labcoat_alt"
 	armor_type = /datum/armor/labcoat
 

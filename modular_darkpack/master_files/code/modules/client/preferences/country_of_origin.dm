@@ -22,42 +22,16 @@
 		"United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "British Virgin Islands", "U.S. Virgin Islands", "Yemen", "Zambia", "Zimbabwe"
 	)
 
+/datum/preference/choiced/country_of_origin/create_informed_default_value(datum/preferences/preferences)
+	if(prob(90)) //most people are gonna be from the USA
+		return ..()
+	return pick(cached_values)
+
 /datum/preference/choiced/country_of_origin/create_default_value()
 	return "United States"
 
 /datum/preference/choiced/country_of_origin/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
-	return
-
-/datum/preference/choiced/state_of_origin
-	category = PREFERENCE_CATEGORY_NON_CONTEXTUAL
-	savefile_identifier = PREFERENCE_CHARACTER
-	savefile_key = "state_of_origin"
-	can_randomize = FALSE
-
-/datum/preference/choiced/state_of_origin/init_possible_values()
-	return list(
-		"Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
-		"Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
-		"Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-		"New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-		"South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming",
-		"District of Columbia", "Puerto Rico", "Guam", "U.S. Virgin Islands", "American Samoa", "Northern Mariana Islands"
-	)
-
-/datum/preference/choiced/state_of_origin/create_default_value()
-	return "California"
-
-/datum/preference/choiced/state_of_origin/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
-	return
-
-/datum/preference/choiced/state_of_origin/is_accessible(datum/preferences/preferences)
-	. = ..()
-	if(!.)
-		return FALSE
-	var/country = preferences.read_preference(/datum/preference/choiced/country_of_origin)
-	return (country == "United States")
-
-/datum/preference/choiced/country_of_origin/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
+	target.dna.country_of_origin = value
 	var/static/list/country_language_map
 	if(!country_language_map)
 		country_language_map = list(
@@ -175,5 +149,6 @@
 	if(!languages)
 		return
 	for(var/language_type in languages)
-		if(!target.has_language(language_type))
-			target.grant_language(language_type, SPOKEN_LANGUAGE|UNDERSTOOD_LANGUAGE, source = "country_of_origin")
+		if(target.has_language(language_type, SPOKEN_LANGUAGE|UNDERSTOOD_LANGUAGE))
+			continue
+		target.grant_language(language_type, SPOKEN_LANGUAGE|UNDERSTOOD_LANGUAGE, source = "country_of_origin")

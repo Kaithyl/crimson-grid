@@ -51,10 +51,17 @@
 
 // CRIMSON EDIT ADD - #206
 /obj/machinery/fax/clinic
-	fax_name = "Saint Johns Hospital"
+	fax_name = "Saint John's Clinic"
 	fax_id = "clinic"
-	special_networks = list(clinicadmin = list(fax_name = "Saint Johns Hospital", fax_id = "clinicadmin", color = "blue", emag_needed = FALSE))
+	special_networks = list(clinicadmin = list(fax_name = "Saint John's Hospital", fax_id = "clinicadmin", color = "blue", emag_needed = FALSE))
 // CRIMSON EDIT ADD END - #206
+
+// CRIMSON EDIT ADD - #322
+/obj/machinery/fax/corax
+	fax_name = "Helios Overnight Services"
+	fax_id = "helios"
+	special_networks = list(clinicadmin = list(fax_name = "Helios Overnight Services", fax_id = "helios", color = "blue", emag_needed = FALSE))
+// CRIMSON EDIT ADD END - #322
 
 /obj/machinery/fax/anarch
 	fax_name = "Anarchy Rose Bar"
@@ -91,3 +98,8 @@
 	fax_name = "Nightwolf Tech Shop"
 	fax_id = "glasswalkers"
 	special_networks = list(glasswalkeradmin = list(fax_name = "Nightwolf Corporate", fax_id = "glasswalkeradmin", color = "grey", emag_needed = FALSE))
+
+/obj/machinery/fax/corax
+	fax_name = "Helios Overnight Services"
+	fax_id = "corax"
+	special_networks = list(coraxadmin = list(fax_name = "Helios Overnight Services", fax_id = "coraxadmin", color = "blue", emag_needed = FALSE))
