@@ -124,7 +124,7 @@
 	name = "Target (Item)"
 
 /datum/rote_node/source/target_item_hands/resolve_target(mob/caster)
-	for (var/obj/item/held_item in caster.held_items)
+	for (var/obj/item/held_item in caster.get_active_handset_items())
 		if (held_item)
 			return held_item
 	return null

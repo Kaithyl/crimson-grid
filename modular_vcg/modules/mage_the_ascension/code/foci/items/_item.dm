@@ -12,7 +12,7 @@
 	// TODO: implement add IGNORE_HELD_ITEM, but only if caster has Ambidextrous merit
 
 /datum/magick_focus/item/can_use(mob/user)
-	for (var/obj/item/I in user.held_items)
+	for (var/obj/item/I in user.get_active_handset_items())
 		if (istype(I, item_type))
 			return TRUE
 	return FALSE

@@ -98,9 +98,9 @@
 	bumper_text = "paradox backlash"
 	numerical = TRUE
 	// Uses standard difficulty and successes
-	roll_output_type = ROLL_PRIVATE
+	roll_output_type = ROLL_FLAG_ROLLER
 
-/datum/storyteller_roll/paradox_backlash/calculate_used_dice(mob/living/roller, bonus = 0)
+/datum/storyteller_roll/paradox_backlash/using_dice(mob/living/roller, atom/target)
 	var/datum/splat/mage/our_splat = get_mage_splat(roller)
 	if (our_splat)
 		return our_splat.permanent_paradox + our_splat.paradox

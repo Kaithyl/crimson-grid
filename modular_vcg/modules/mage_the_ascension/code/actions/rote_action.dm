@@ -253,13 +253,13 @@
 /datum/storyteller_roll/arete
 	bumper_text = "arete"
 	numerical = TRUE
-	roll_output_type = ROLL_PRIVATE
+	roll_output_type = ROLL_FLAG_ROLLER
 	applicable_stats = list(STAT_ARETE)
 	var/auto_successes = 0
 	// individual dice from previous roll
 	var/list/last_success_dice = list()
 
-/datum/storyteller_roll/arete/calculate_auto_successes(mob/living/roller)
+/datum/storyteller_roll/arete/using_auto_successes(mob/living/roller)
 	. = ..() + auto_successes
 
 /datum/storyteller_roll/arete/count_success(list/rolled_dice, difficulty = 6, last_output_text)

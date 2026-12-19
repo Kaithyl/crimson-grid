@@ -208,11 +208,11 @@ GLOBAL_LIST_EMPTY(umbral_transfer_points)
 /datum/storyteller_roll/avatar_storm
 	//bumper_text = "avatar storm"
 	numerical = TRUE
-	roll_output_type = ROLL_PRIVATE
+	roll_output_type = ROLL_FLAG_ROLLER
 	applicable_stats = list(STAT_ARETE)
 	difficulty = 6
 
-/datum/storyteller_roll/avatar_storm/calculate_used_dice(mob/living/roller, bonus = 0)
+/datum/storyteller_roll/avatar_storm/using_dice(mob/living/roller, bonus = 0)
 	. = ..()
 	var/datum/splat/mage/mage_splat = get_mage_splat(roller)
 	if (mage_splat)

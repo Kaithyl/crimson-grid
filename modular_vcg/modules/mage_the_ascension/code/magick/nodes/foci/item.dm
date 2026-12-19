@@ -12,7 +12,7 @@
 	var/datum/magick_focus/item/item_focus = focus
 	if (!item_focus)
 		return null
-	for (var/obj/item/held_item in caster.held_items)
+	for (var/obj/item/held_item in caster.get_active_handset_items())
 		if (istype(held_item, item_focus.item_type))
 			return held_item
 	return null
