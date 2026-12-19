@@ -13,6 +13,6 @@
 
 /datum/magick_focus/item/can_use(mob/user)
 	for (var/obj/item/I in user.held_items)
-		if (istype(I, type))
+		if (istype(I, item_type))
 			return TRUE
 	return FALSE

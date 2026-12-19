@@ -31,10 +31,9 @@
 #define ROTE_INTERRUPT_DISRUPTED 3
 #define ROTE_INTERRUPT_FORCE_CAST 4
 
-// What counts as being within LoS by SS13 standards
-#define MAGICK_LINE_OF_SIGHT_DISTANCE 7
-
 // uses BYOND dir constants (1-10)
 // 11 defaults to caster's direction
 #define MAGICK_DIRECTION_CASTER 11
 
+// penalty to z-level distance for doing stuff like finding closest distance
+#define MAGICK_Z_LEVEL_PENALTY 1

@@ -40,5 +40,3 @@
 
 /datum/rote_node/focus/verbal/vow_spirit
 	focus_type = /datum/magick_focus/verbal/vow_spirit
-	complexity_cap = 10
-	//complexity_cap = 3

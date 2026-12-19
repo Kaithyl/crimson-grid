@@ -112,7 +112,7 @@
 
 	inputs = new(
 		in_act = MAGICK_PORT_TRIGGER,
-		in_radius = MAGICK_PORT_NUMBER_CLAMP_("Radius", 1, MAGICK_LINE_OF_SIGHT_DISTANCE, 5, TRUE),
+		in_radius = MAGICK_PORT_NUMBER_CLAMP_("Radius", 1, DEFAULT_SIGHT_DISTANCE, 5, TRUE),
 		in_target = MAGICK_PORT_TARGET,
 	)
 	outputs = new(
@@ -122,7 +122,7 @@
 
 /datum/rote_node/target_mobs/New()
 	. = ..()
-	desc = "Get all mobs within a maximum radius of [MAGICK_LINE_OF_SIGHT_DISTANCE] tiles from the target."
+	desc = "Get all mobs within a maximum radius of [DEFAULT_SIGHT_DISTANCE] tiles from the target."
 
 /datum/rote_node/target_mobs/activate(datum/magick_context/context)
 	var/radius = context.get_value(in_radius)

@@ -5,9 +5,11 @@
 
 /datum/magick_focus/item/mystic_tool/wand
 	name = "Item: Wand"
-	item_type = /obj/item/staff
+	item_type = list(/obj/item/staff, /obj/item/gun/magic/staff)
 	icon = 'icons/obj/weapons/guns/magic.dmi'
 	icon_state = "staff"
+
+	complexity = 10 //temp
 
 /datum/magick_focus/item/mystic_tool/spellbook
 	name = "Item: Inscribed Book"

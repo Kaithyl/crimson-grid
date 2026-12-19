@@ -60,7 +60,7 @@
 	// removes all inaccuracy within line of sight distance
 	projectile.homing_turn_speed = 360
 	// accuracy formula: clamp(accurate_range - (accuracy_falloff * distance), 5, 100)
-	projectile.accurate_range = 100 + 7 * MAGICK_LINE_OF_SIGHT_DISTANCE
+	projectile.accurate_range = 100 + 7 * DEFAULT_SIGHT_DISTANCE
 	projectile.spread = 0
 	projectile.homing_inaccuracy_min = 0
 	projectile.homing_inaccuracy_max = 0
@@ -123,7 +123,7 @@
 	projectile.can_hit_turfs = TRUE
 
 	projectile.homing_turn_speed = 360
-	projectile.accurate_range = 100 + 7 * MAGICK_LINE_OF_SIGHT_DISTANCE
+	projectile.accurate_range = 100 + 7 * DEFAULT_SIGHT_DISTANCE
 	projectile.spread = 0
 	projectile.homing_inaccuracy_min = 0
 	projectile.homing_inaccuracy_max = 0

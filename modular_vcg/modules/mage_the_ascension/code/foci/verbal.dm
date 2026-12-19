@@ -7,6 +7,7 @@
 	//icon = 'icons/mob/effects/talk.dmi'
 	//icon_state = "default0"
 
+	complexity = 10 //temp
 	cast_time = 1 SECONDS
 	timed_action_flags = IGNORE_USER_LOC_CHANGE | IGNORE_HELD_ITEM
 

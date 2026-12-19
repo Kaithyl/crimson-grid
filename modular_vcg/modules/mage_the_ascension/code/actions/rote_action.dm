@@ -251,6 +251,7 @@
 
 // Temporarily putting this here, TODO: will move this somewhere else eventually
 /datum/storyteller_roll/arete
+	bumper_text = "arete"
 	numerical = TRUE
 	roll_output_type = ROLL_PRIVATE
 	applicable_stats = list(STAT_ARETE)

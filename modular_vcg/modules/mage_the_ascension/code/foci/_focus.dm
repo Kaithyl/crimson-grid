@@ -27,7 +27,7 @@
 	// how long it takes to perform this foci
 	var/cast_time
 	// how many effects this focus can support
-	var/complexity
+	var/complexity = 0
 	// bonus dice to stealthily cast vs other awareness
 	var/subtlety
 

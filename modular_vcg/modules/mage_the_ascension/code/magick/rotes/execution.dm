@@ -2,13 +2,13 @@
 /datum/magick_context
 	var/datum/magick_rote/rote
 
-	/*  Execution stack that determines order of node activations
+	/*  Call stack that determines order of node activations
 	 *	ROTE_EXECUTION_DATA = list<alist<"id" = node_id, "scope" = magick_scope>>
 	 *
 	 *	Execution signals are breadth-first and go to the back
 	 *	Data updates are depth-first and go to the front
 	 */
-	var/list/activation_list = new()
+	var/list/call_stack = new()
 	var/alist/port_values
 
 	// State-tracking vars
@@ -25,21 +25,21 @@
 /datum/magick_context/proc/enqueue_stack(node_id)
 	var/alist/task = ROTE_EXECUTION_DATA(node_id, current_scope)
 	current_scope.pending++
-	activation_list += list(task)
+	call_stack += list(task)
 
 // Pushes to front of execution list
 /datum/magick_context/proc/push_stack(node_id)
 	var/alist/task = ROTE_EXECUTION_DATA(node_id, current_scope)
 	current_scope.pending++
-	activation_list.Insert(1, list(task))
+	call_stack.Insert(1, list(task))
 
 // Pops from front of execution list
 /datum/magick_context/proc/pop_stack()
 	RETURN_TYPE(/alist)
-	if (!length(activation_list))
+	if (!length(call_stack))
 		return null
-	var/alist/task = activation_list[1]
-	activation_list.Cut(1, 2)
+	var/alist/task = call_stack[1]
+	call_stack.Cut(1, 2)
 	return task
 
 /datum/magick_context/proc/push_outputs(node_id)
@@ -74,7 +74,7 @@
 
 /datum/magick_rote/proc/cast(datum/magick_context/context)
 	for (var/steps = 0 to ROTE_MAX_TRAVERSAL)
-		if (context.status != ROTE_NOT_INTERRUPTED || !length(context.activation_list))
+		if (context.status != ROTE_NOT_INTERRUPTED || !length(context.call_stack))
 			break
 
 		var/alist/task = context.pop_stack()

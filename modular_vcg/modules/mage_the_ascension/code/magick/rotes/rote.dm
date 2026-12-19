@@ -34,7 +34,7 @@
 	return ..()
 
 /datum/magick_rote/proc/clear()
-	init_activation_list = null
+	init_call_stack = null
 	rote_graph = null
 	rote_graph_reverse = null
 	node_data = null
@@ -48,16 +48,16 @@
 
 // The suspended node is always re-queued at the front of the stack
 /datum/magick_rote/proc/get_awaiting_target_node()
-	if (!is_awaiting_target() || !length(active_context.activation_list))
+	if (!is_awaiting_target() || !length(active_context.call_stack))
 		return null
-	var/alist/task = active_context.activation_list[1]
+	var/alist/task = active_context.call_stack[1]
 	return task["id"]
 
 /datum/magick_rote/proc/count_remaining_targets()
 	if (!ROTE_IS_CASTING(src))
 		return 0
 	var/count = 0
-	for (var/alist/task as anything in active_context.activation_list)
+	for (var/alist/task as anything in active_context.call_stack)
 		var/node_id = task["id"]
 		var/datum/rote_node/source/node = get_node(node_id)
 		if (!istype(node) || !isnull(active_context.read(node_id, node.out_value)))
@@ -96,7 +96,7 @@
 
 	push_promises(init_port_values, clicker)
 
-	var/datum/magick_context/context = new(copy_init_activation_list(), init_port_values)
+	var/datum/magick_context/context = new(copy_init_call_stack(), init_port_values)
 	context.caster = clicker
 	context.mage_splat = mage_splat
 	context.willpower_auto_success = willpower_auto_success

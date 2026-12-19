@@ -110,7 +110,7 @@ GLOBAL_LIST_INIT(rotebuilder_static_data, init_rotebuilder_static_data())
 
 		if(istype(node, /datum/rote_node/focus))
 			var/datum/rote_node/focus/focus_node = node
-			node_data["complexity_cap"] = focus_node.complexity_cap
+			node_data["complexity_cap"] = focus_node.focus.complexity
 		else
 			node_data["complexity_cap"] = 0
 

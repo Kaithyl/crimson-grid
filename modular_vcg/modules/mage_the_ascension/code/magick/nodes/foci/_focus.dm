@@ -5,10 +5,6 @@
 	VAR_PROTECTED/datum/magick_focus/focus_type
 	var/datum/magick_focus/focus
 
-	// How much complexity cap this instrument provides
-	// TODO: Use complexity cap from focus_type instead
-	var/complexity_cap
-
 /datum/rote_node/focus/New()
 	. = ..()
 	focus = GLOB.magick_foci[focus_type]
@@ -21,7 +17,13 @@
 	return
 
 /datum/rote_node/focus/proc/valid(datum/magick_context/context)
-	return context.status == ROTE_NOT_INTERRUPTED && focus.can_use(context.caster)
+	if (context.status != ROTE_NOT_INTERRUPTED)
+		return FALSE
+	var/mob/living/caster = context.caster
+	var/discarded = ("[focus.type]" in MAGE_GET_DISCARDED_INSTRUMENTS(caster))
+	var/can_use = focus.can_use(caster)
+	var/has_willpower = caster?.st_get_stat(STAT_TEMPORARY_WILLPOWER) >= MAGICK_WILLPOWER_NO_INSTRUMENT
+	return discarded || can_use || has_willpower
 
 // perform the focus's action
 /datum/rote_node/focus/proc/perform(datum/magick_context/context)
@@ -77,8 +79,7 @@
 			return
 		has_instrument = focus.can_use(caster)
 
-	// Accumulate difficulty modifiers from how the instrument is being used
-	if (discarded && has_instrument)
+	if (discarded)
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT_DISCARDED] = MAGICK_DIFF_DISCARDED_INSTRUMENT
 		//if (context.debug)
 		//	to_chat(caster, span_warning("DEBUG: [name] discarded instrument reduces difficulty by [MAGICK_DIFF_DISCARDED_INSTRUMENT]."))
@@ -98,7 +99,6 @@
 	if (matches_highest_sphere)
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT_SPHERE] = MAGICK_DIFF_UNIQUE_INSTRUMENT
 
-	// Perform the focus's action
 	perform(context)
 
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)

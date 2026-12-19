@@ -15,14 +15,14 @@
 	// alist <node_id, alist<port_key, /datum/magick_value>>
 	VAR_PRIVATE/alist/init_port_values
 	// list <alist<"id" = node_id, "scope" = magick_scope>>
-	VAR_PRIVATE/list/init_activation_list
+	VAR_PRIVATE/list/init_call_stack
 
-/datum/magick_rote/proc/set_rote_data(alist/rote_graph, alist/rote_graph_reverse, alist/node_data, alist/port_values, list/activation_list)
+/datum/magick_rote/proc/set_rote_data(alist/rote_graph, alist/rote_graph_reverse, alist/node_data, alist/port_values, list/call_stack)
 	src.rote_graph = rote_graph
 	src.rote_graph_reverse = rote_graph_reverse
 	src.node_data = node_data
 	src.init_port_values = port_values
-	src.init_activation_list = activation_list
+	src.init_call_stack = call_stack
 	src.node_ids = list()
 	for (var/node_id as anything in node_data)
 		src.node_ids += node_id
@@ -57,9 +57,9 @@
 	return !isnull(rote_graph_reverse?[node_id]?[port])
 
 // Returns deep copy of the execution stack
-/datum/magick_rote/proc/copy_init_activation_list()
+/datum/magick_rote/proc/copy_init_call_stack()
 	var/list/copy = list()
-	for (var/alist/task as anything in init_activation_list)
+	for (var/alist/task as anything in init_call_stack)
 		copy += list(task.Copy())
 	return copy
 

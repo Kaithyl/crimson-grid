@@ -24,11 +24,11 @@
 	var/debug = FALSE
 
 // Both vars will be modified, so if passing from magick_rote, make sure to COPY instead of pass by ref
-/datum/magick_context/New(activation_list = null, port_values = null)
-	src.activation_list = activation_list
+/datum/magick_context/New(call_stack = null, port_values = null)
+	src.call_stack = call_stack
 	//src.port_values = port_values
 	current_scope.port_values = port_values
-	for (var/alist/task as anything in src.activation_list)
+	for (var/alist/task as anything in src.call_stack)
 		if (task["scope"] == null)
 			task["scope"] = current_scope
 		current_scope.pending++

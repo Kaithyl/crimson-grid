@@ -366,9 +366,9 @@
 			trigger_roots += id
 		else
 			data_roots += id
-	var/list/activation_list = list()
+	var/list/call_stack = list()
 	for(var/id in data_roots + trigger_roots)
-		activation_list += list(ROTE_EXECUTION_DATA(id, null))
+		call_stack += list(ROTE_EXECUTION_DATA(id, null))
 
 	// precompute port values from user input
 	for(var/id in known_ids)
@@ -388,7 +388,7 @@
 			prefill_ports(port_values, id, port_key, def, raw_values)
 
 	return list(alist(
-		"activation_list" = activation_list,
+		"call_stack" = call_stack,
 		"rote_graph" = rote_graph,
 		"rote_graph_reverse" = rote_graph_reverse,
 		"node_data" = node_data,
