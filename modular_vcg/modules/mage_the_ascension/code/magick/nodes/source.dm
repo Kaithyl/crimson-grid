@@ -24,7 +24,7 @@
 	if (requires_crosshair(context, node_id))
 		// Re-queue this node at the front and suspend, it is resumed once a target is pushed
 		context.push_stack(node_id)
-		context.status = ROTE_AWAITING_TARGET
+		context.status = ROTE_SUSPENDED
 		return
 	var/target = resolve_target(context.caster)
 	if (target)

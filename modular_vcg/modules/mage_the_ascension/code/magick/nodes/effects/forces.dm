@@ -160,11 +160,11 @@
 		)
 	)
 
-	var/in_turfs = "in_turfs"
+	var/in_targets = "in_targets"
 
 	inputs = new(
 		in_act = MAGICK_PORT_TRIGGER,
-		in_turfs = alist("name" = "Target(s) (Atom, Origin)", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_SINGLE_OR_LIST | MAGICK_DATATYPE_FLAG_ORIGIN),
+		in_targets = alist("name" = "Target(s) (Atom, Origin)", "type" = MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_FLAG_SINGLE_OR_LIST | MAGICK_DATATYPE_FLAG_ORIGIN),
 	)
 	outputs = new(
 		out_act = MAGICK_PORT_TRIGGER,
@@ -175,31 +175,11 @@
 	if (!successes)
 		return
 
-	var/atom_values = context.get_value(in_turfs)
-	if (!atom_values)
+	var/datum/magick_value/target_value = context.get(in_targets)
+	if (!target_value)
 		return
 
-	// TODO: Clean this up once list behavior is enforced
-	// Get all ATOMS in list
-	var/list/atoms = list()
-	if (islist(atom_values))
-		for (var/entry in atom_values)
-			var/atom/target
-			if (istype(entry, /datum/magick_value))
-				var/datum/magick_value/value = entry
-				if (istype(value.value, /atom))
-					target = value.value
-			else if (istype(entry, /atom))
-				target = entry
-			if (target)
-				atoms += target
-	else if (istype(atom_values, /datum/magick_value))
-		var/datum/magick_value/value = atom_values
-		if (istype(value.value, /atom))
-			atoms += value.value
-	else if (istype(atom_values, /atom))
-		atoms += atom_values
-
+	var/list/atoms = target_value.get_types(/atom)
 	if (!length(atoms))
 		return
 
@@ -259,7 +239,7 @@
 	for (var/obj/object in objs)
 		object.fire_act(fire_temperature, 100)
 
-	// Consume the successes actually used
+	// consume successes actually used
 	context.consume_successes(potency_successes + (successes - 1 - budget))
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 

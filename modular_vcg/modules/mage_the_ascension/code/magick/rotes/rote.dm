@@ -14,6 +14,7 @@
 	var/highest_sphere
 
 	/// Casting
+
 	// context of current spell requiring instruments
 	var/datum/magick_context/active_context
 	// Tile preview images shown to the caster while targeting
@@ -44,7 +45,7 @@
 
 // Whether the cast is suspended waiting for the caster to pick a target
 /datum/magick_rote/proc/is_awaiting_target()
-	return ROTE_IS_CASTING(src) && active_context.status == ROTE_AWAITING_TARGET
+	return ROTE_IS_CASTING(src) && active_context.status == ROTE_SUSPENDED
 
 // The suspended node is always re-queued at the front of the stack
 /datum/magick_rote/proc/get_awaiting_target_node()

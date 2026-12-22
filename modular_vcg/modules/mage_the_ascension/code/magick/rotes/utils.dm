@@ -1,10 +1,9 @@
 // Helper functions
-// TODO: Move more mage defines into here?
 
 // converts PATTERN port's stored JSON into a list of [x, y] offsets relative
 // to the origin (which is always [0, 0]). The origin cell is only included if
 // it was selected. Format: {"origin": [ox, oy], "selected": [[x, y], ...]}
-/proc/parse_pattern_value(raw)
+/proc/parse_pattern(raw)
 	var/list/parsed = json_decode(raw)
 	if(!islist(parsed))
 		return list()
@@ -52,7 +51,7 @@
 		if(isnull(value))
 			return
 	else if(def["type"] & MAGICK_DATATYPE_PATTERN)
-		value = parse_pattern_value(value)
+		value = parse_pattern(value)
 	var/alist/node_values = port_values[id]
 	if(node_values == null)
 		node_values = new()

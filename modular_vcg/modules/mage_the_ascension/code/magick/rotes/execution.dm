@@ -2,21 +2,21 @@
 /datum/magick_context
 	var/datum/magick_rote/rote
 
-	/*  Call stack that determines order of node activations
+	/*  Call stack executes front to back
 	 *	ROTE_EXECUTION_DATA = list<alist<"id" = node_id, "scope" = magick_scope>>
 	 *
-	 *	Execution signals are breadth-first and go to the back
-	 *	Data updates are depth-first and go to the front
+	 *	Execution signals are breadth-first/queued to the back
+	 *	Data updates are depth-first/pushed to the front
 	 */
 	var/list/call_stack = new()
 	var/alist/port_values
 
 	// State-tracking vars
 	var/current_node_id
+	var/status = ROTE_RUNNING
+	var/skip_foci = FALSE
 
-	var/has_consumed_successes = FALSE
 	var/has_rolled_arete = FALSE
-	var/status = ROTE_NOT_INTERRUPTED
 	var/ritual_category
 
 	var/alist/difficulty_mods = new()
@@ -74,7 +74,7 @@
 
 /datum/magick_rote/proc/cast(datum/magick_context/context)
 	for (var/steps = 0 to ROTE_MAX_TRAVERSAL)
-		if (context.status != ROTE_NOT_INTERRUPTED || !length(context.call_stack))
+		if (context.status != ROTE_RUNNING || !length(context.call_stack))
 			break
 
 		var/alist/task = context.pop_stack()
@@ -104,10 +104,10 @@
 		if (context.debug)
 			node.debug(context)
 
-		if (!context.has_consumed_successes && istype(node, /datum/rote_node/effect/))
+		if (!context.skip_foci && istype(node, /datum/rote_node/effect/))
 			var/datum/rote_node/effect/effect_node = node
 			if (effect_node.min_success_cost > 0)
-				context.has_consumed_successes = TRUE
+				context.skip_foci = TRUE
 
 		context.push_outputs(node_id)
 
@@ -140,7 +140,7 @@
 	arete.difficulty = highest_level + 3 + difficulty_mod
 	arete.st_roll(caster, caster)
 
-	// Cap accumulated successes based on the ritual category
+	// Cap successes based on ritual category
 	var/max_successes = MAGICK_MAX_SUCCESS_SPONTANEOUS
 	switch (ritual_category)
 		if (RITUAL_BRIEF_RITE)
@@ -149,6 +149,7 @@
 			max_successes = MAGICK_MAX_SUCCESS_CEREMONY
 		if (RITUAL_GREAT_WORK)
 			max_successes = MAGICK_MAX_SUCCESS_GREAT_WORK
+
 	// If arete is somehow > cap, use arete instead
 	max_successes = max(max_successes, caster.st_get_stat(STAT_ARETE))
 
@@ -161,10 +162,10 @@
 	has_rolled_arete = TRUE
 
 /datum/magick_rote/proc/resume_cast(datum/magick_context/context)
-	context.status = ROTE_NOT_INTERRUPTED
+	context.status = ROTE_RUNNING
 	cast(context)
 
-	if (context.status == ROTE_AWAITING_TARGET && active_context == context)
+	if (context.status == ROTE_SUSPENDED && active_context == context)
 		action?.begin_targeting(context)
 		return FALSE
 
@@ -174,14 +175,13 @@
 	if (!ROTE_IS_CASTING(src))
 		return
 	var/datum/magick_context/context = active_context
-	var/was_awaiting = context.status == ROTE_AWAITING_TARGET
-	context.status = ROTE_INTERRUPT_CANCEL
+	var/was_awaiting = context.status == ROTE_SUSPENDED
+	context.status = ROTE_KILLED
 	if (was_awaiting)
 		action?.stop_targeting()
 		finish_cast(context)
 
 /datum/magick_rote/proc/finish_cast(datum/magick_context/context)
-	// TEMP - The spell counts as cast once arete has been rolled
 	if (active_context == context)
 		active_context = null
 	var/datum/splat/mage/mage_splat = context.mage_splat
@@ -189,6 +189,6 @@
 		mage_splat.set_active_rote(null)
 	action?.build_all_button_icons(UPDATE_BUTTON_OVERLAY | UPDATE_BUTTON_STATUS)
 
-	if (context.status != ROTE_NOT_INTERRUPTED)
+	if (context.status != ROTE_RUNNING)
 		return FALSE
 	return TRUE

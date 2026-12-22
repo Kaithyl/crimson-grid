@@ -1,8 +1,9 @@
 /// Partial implementation split across rote.dm and rote_data.dm
-/// These are passed by ref or copied into magick_context for each new cast
-/// pretend these are const/final vars
-/// because modifying them in magick_context will mutate the entire graph
 /datum/magick_rote
+
+	/// These are passed by ref into magick_context for each new cast
+	/// pretend these are const/final vars because modifying them in magick_context will mutate the entire graph
+
 	// alist <node_id, alist<output_port_key, list<list(out_port_key, in_port_key, child_node_id)>>>
 	VAR_PRIVATE/alist/rote_graph
 	// alist <node_id, alist<input_port_key, list<list(out_port_key, in_port_key, source_node_id)>>>
@@ -11,6 +12,8 @@
 	VAR_PRIVATE/alist/node_data
 	// list of all node ids
 	VAR_PRIVATE/list/node_ids
+
+	/// These are deep copied into magick_context
 
 	// alist <node_id, alist<port_key, /datum/magick_value>>
 	VAR_PRIVATE/alist/init_port_values

@@ -89,8 +89,8 @@
 	// Only the rote currently being focused on can be cancelled or force cast
 	var/datum/splat/mage/mage_splat = get_mage_splat(owner)
 	return mage_splat?.active_rote == rote \
-		&& !rote.active_context.has_consumed_successes \
-		&& rote.active_context.status == ROTE_NOT_INTERRUPTED
+		&& !rote.active_context.skip_foci \
+		&& rote.active_context.status == ROTE_RUNNING
 
 /datum/action/innate/rote/proc/get_desc()
 	PRIVATE_PROC(TRUE)
@@ -137,10 +137,10 @@
 			// Right-clicking or using the hotkey (clicker is null) force casts
 			var/force_cast = !!(trigger_flags & TRIGGER_SECONDARY_ACTION) || isnull(clicker)
 			if (force_cast)
-				rote.active_context.status = ROTE_INTERRUPT_FORCE_CAST
+				rote.active_context.skip_foci = TRUE
 				to_chat(user, span_notice("You force the spell to completion."))
 			else
-				rote.active_context.status = ROTE_INTERRUPT_CANCEL
+				rote.active_context.status = ROTE_KILLED
 				to_chat(user, span_notice("You stop focusing on your spell."))
 		return TRUE
 
@@ -184,7 +184,7 @@
 	// Assign the target to the suspended node, which re-executes from the front of the stack
 	node.push_target(context, node_id, target)
 	// Clear the awaiting state first so leaving targeting mode does not cancel the cast
-	context.status = ROTE_NOT_INTERRUPTED
+	context.status = ROTE_RUNNING
 	unset_ranged_ability(user)
 	build_all_button_icons(UPDATE_BUTTON_STATUS)
 	rote.resume_cast(context)

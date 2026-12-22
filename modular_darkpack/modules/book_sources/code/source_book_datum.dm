@@ -67,9 +67,6 @@ GLOBAL_LIST_INIT(source_book_priority, list(
 /datum/source_book/mta3
 	name = "Mage the Ascension Revised Edition"
 	offical_status = SOURCE_OFFICAL
-
-/*/datum/source_book/mta3/initiates_of_the_art
-	name = "Mage the Ascension Initiates of the Art"*/
 // CRIMSONGRID EDIT END
 
 /datum/source_book/wta_2nd_edition/kinfolk_unsung_heroes

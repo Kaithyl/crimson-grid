@@ -20,20 +20,21 @@
 #define MAGICK_MAX_DIFFICULTY_BONUS -3
 #define MAGICK_MAX_DIFFICULTY_PENALTY 3
 
+#define MAGICK_MIN_DIFFICULTY 1
+#define MAGICK_MAX_DIFFICULTY 10
+
 #define MAGICK_FAILED_RITUAL_PENALTY 1 // failed rolls (zero successes) increases ritual difficulties by +1
 
 #define MAGICK_COUNTER_MIN_DIFFICULTY 7 // Minimum difficulty for counterspell dice
 
 /// Constants
-#define ROTE_NOT_INTERRUPTED 0
-#define ROTE_AWAITING_TARGET 1
-#define ROTE_INTERRUPT_CANCEL 2
-#define ROTE_INTERRUPT_DISRUPTED 3
-#define ROTE_INTERRUPT_FORCE_CAST 4
+#define ROTE_KILLED -1
+#define ROTE_SUSPENDED 0
+#define ROTE_RUNNING 1
 
 // uses BYOND dir constants (1-10)
 // 11 defaults to caster's direction
 #define MAGICK_DIRECTION_CASTER 11
 
-// penalty to z-level distance for doing stuff like finding closest distance
+// penalty to z-level distance for algorithms like finding closest distance
 #define MAGICK_Z_LEVEL_PENALTY 1

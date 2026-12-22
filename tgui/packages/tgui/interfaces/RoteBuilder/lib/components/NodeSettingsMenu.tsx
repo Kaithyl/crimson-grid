@@ -58,7 +58,7 @@ export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: 
           {sphereOptions.length > 0 && (
             <Stack.Item>
               <Box color="label" mb={1}>
-                Sphere Configuration
+                Spheres
               </Box>
               {sphereOptions.length > 1 ? (
                 <Dropdown

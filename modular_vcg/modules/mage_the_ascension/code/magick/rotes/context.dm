@@ -86,6 +86,25 @@
 			return "Unknown"
 	return "[value]"
 
+// get all values of type within a list of magick_values
+// TODO: needs massive cleanup after list value type behavior is finalized
+/datum/magick_value/proc/get_types(subtype = /datum)
+	var/list/values = list()
+	if (islist(value))
+		for (var/entry in value)
+			var/datum/target
+			if (istype(entry, /datum/magick_value))
+				var/datum/magick_value/nested = entry
+				if (istype(nested.value, subtype))
+					target = nested.value
+			else if (istype(entry, subtype))
+				target = entry
+			if (target)
+				values += target
+	else if (istype(value, subtype))
+		values += value
+	return values
+
 // returns the magick_value, or null if the port is unset
 /datum/magick_context/proc/get(port)
 	RETURN_TYPE(/datum/magick_value)
@@ -156,8 +175,34 @@
 				continue
 			enqueue_stack(child_id)
 
-/datum/magick_context/proc/consume_successes(amount)
-	var/consumed = clamp(amount, 0, current_scope.successes)
+// cap amount by dice that meets difficulty in the successes list()
+// -1 means the difficulty is the same as the one initially rolled
+/datum/magick_context/proc/consume_successes(amount, difficulty = -1, use_diff_mods = FALSE)
+	if (difficulty != -1)
+		if (use_diff_mods)
+			var/difficulty_mod = 0
+			for (var/mod_type as anything in difficulty_mods)
+				difficulty_mod += difficulty_mods[mod_type]
+			difficulty_mod = clamp(difficulty_mod, MAGICK_MAX_DIFFICULTY_BONUS, MAGICK_MAX_DIFFICULTY_PENALTY)
+			difficulty += difficulty_mod
+
+		// difficulty above 10 consumes extra dice without benefit
+		if (difficulty > MAGICK_MAX_DIFFICULTY)
+			var/penalty = clamp(difficulty - MAGICK_MAX_DIFFICULTY, 0, current_scope.successes)
+			current_scope.successes -= penalty
+			consumed_successes += penalty
+			difficulty = MAGICK_MAX_DIFFICULTY
+
+		difficulty = clamp(difficulty, MAGICK_MIN_DIFFICULTY, MAGICK_MAX_DIFFICULTY)
+
+	var/available = current_scope.successes
+	if (difficulty != -1)
+		var/success_die = 0
+		for (var/die in successes)
+			if (die >= difficulty)
+				success_die++
+		available = min(available, success_die)
+	var/consumed = clamp(amount, 0, available)
 	current_scope.successes -= consumed
 	consumed_successes += consumed
 	return consumed

@@ -17,7 +17,7 @@
 	return
 
 /datum/rote_node/focus/proc/valid(datum/magick_context/context)
-	if (context.status != ROTE_NOT_INTERRUPTED)
+	if (context.status != ROTE_RUNNING || context.skip_foci)
 		return FALSE
 	var/mob/living/caster = context.caster
 	var/discarded = ("[focus.type]" in MAGE_GET_DISCARDED_INSTRUMENTS(caster))
@@ -32,7 +32,7 @@
 // TODO: Handle vulgar and witnessed difficulty
 /datum/rote_node/focus/activate(datum/magick_context/context)
 	SHOULD_NOT_OVERRIDE(TRUE)
-	if (context.has_consumed_successes)
+	if (context.skip_foci)
 		return
 
 	var/mob/living/caster = context.caster
@@ -70,12 +70,14 @@
 		var/datum/callback/extra_checks = CALLBACK(src, PROC_REF(valid), context)
 		var/cast_start = world.time
 		if (!do_after(caster, focus.cast_time, caster, timed_action_flags = focus.get_action_flags(caster), extra_checks = extra_checks))
-			if (context.status != ROTE_NOT_INTERRUPTED)
+			if (context.status != ROTE_RUNNING)
+				return
+			if (context.skip_foci) // Check again if caster decides to skip rest of foci
 				return
 			// Interrupted externally
 			on_interrupted(context, world.time - cast_start, focus.cast_time)
 			to_chat(caster, span_warning("You were interrupted."))
-			context.status = ROTE_INTERRUPT_DISRUPTED
+			context.status = ROTE_KILLED
 			return
 		has_instrument = focus.can_use(caster)
 
