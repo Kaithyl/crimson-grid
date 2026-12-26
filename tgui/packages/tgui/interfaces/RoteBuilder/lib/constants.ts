@@ -15,9 +15,8 @@ export const TAG_DEBUFF = 1 << 6;
 // Any updates should be reflected in ~~crimson_defines/rote_builder/datatypes.dm
 export const FLAG_ANY = ~(1 << 0);
 export const FLAG_TRIGGER = 1 << 0;
-export const FLAG_STRING_OR_NUMBER = (1 << 1) | FLAG_ANY;
-export const FLAG_NUMBER = (1 << 2) | FLAG_STRING_OR_NUMBER;
-export const FLAG_STRING = (1 << 3) | FLAG_STRING_OR_NUMBER;
+export const FLAG_STRING = (1 << 3) | FLAG_ANY;
+export const FLAG_NUMBER = (1 << 2) | FLAG_STRING;
 export const FLAG_ATOM = (1 << 4) | FLAG_ANY;
 export const FLAG_TURF = (1 << 5) | FLAG_ATOM;
 export const FLAG_OBJ = (1 << 6) | FLAG_ATOM;
@@ -31,7 +30,7 @@ export const FLAG_SINGLE = (1 << 22) | FLAG_SINGLE_OR_LIST;
 export const FLAG_LIST = (1 << 23) | FLAG_SINGLE_OR_LIST;
 
 export const FLAG_PARENT_TYPES =
-  FLAG_STRING_OR_NUMBER | FLAG_ATOM | FLAG_PATTERN | FLAG_SINGLE_OR_LIST;
+  FLAG_STRING | FLAG_ATOM | FLAG_PATTERN | FLAG_SINGLE_OR_LIST;
 
 // Flags that require an exact match
 export const FLAG_REQUIRED_FLAGS = FLAG_ORIGIN;

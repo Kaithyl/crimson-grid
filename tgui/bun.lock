@@ -4,9 +4,6 @@
   "workspaces": {
     "": {
       "name": "tgui-workspace",
-      "dependencies": {
-        "lz-string": "^1.5.0",
-      },
       "devDependencies": {
         "@happy-dom/global-registrator": "^20.0.11",
         "@rspack/cli": "^1.6.8",

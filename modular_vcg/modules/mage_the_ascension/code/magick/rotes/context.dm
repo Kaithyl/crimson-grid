@@ -6,6 +6,10 @@
 	// Mage splat of caster
 	var/datum/splat/mage/mage_splat
 
+	// alist <node_id, alist <string_key, anything>>
+	// Used for nodes to store internal data
+	var/alist/cache = alist()
+
 	// list contains values of each success die
 	var/list/successes = list()
 	// global success consumed

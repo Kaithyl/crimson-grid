@@ -105,6 +105,9 @@
 			var/rote_desc = copytext(trim(params["desc"] || ""), 1, 501)
 			var/rote_rawdata = params["rote_data"]
 			var/rote_code = params["rote_code"]
+			// trust JS client computed costs for now
+			var/rote_success_cost = text2num("[params["expected_success_cost"]]") || 0
+			var/rote_quint_cost = text2num("[params["expected_quint_cost"]]") || 0
 
 			if(!length(rote_name))
 				to_chat(usr, span_warning("Your rote needs a name."))
@@ -135,8 +138,8 @@
 			new_rote.rote_code = rote_code
 			new_rote.spheres = rote_data["spheres"]
 			new_rote.highest_sphere = rote_data["highest_sphere"]
-			new_rote.expected_success_cost = rote_data["expected_success_cost"]
-			new_rote.expected_quint_cost = rote_data["expected_quint_cost"]
+			new_rote.expected_success_cost = rote_success_cost
+			new_rote.expected_quint_cost = rote_quint_cost
 
 			// Compiled rote data
 			new_rote.set_rote_data(rote_data["rote_graph"], rote_data["rote_graph_reverse"], rote_data["node_data"], rote_data["port_values"], rote_data["call_stack"])

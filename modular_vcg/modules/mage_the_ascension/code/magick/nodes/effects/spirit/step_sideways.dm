@@ -54,8 +54,7 @@ GLOBAL_LIST_EMPTY(umbra_transfer_points)
 	if (!target_value)
 		return
 
-	var/alist/rote_spheres = context.rote?.spheres
-	var/has_matter = rote_spheres?[SPHERE_MATTER] >= 2
+	var/has_matter = context.rote?.spheres?[SPHERE_MATTER] >= 2
 
 	var/list/targets = target_value.get_types(/atom/movable)
 
@@ -69,6 +68,7 @@ GLOBAL_LIST_EMPTY(umbra_transfer_points)
 	for (var/atom/movable/target as anything in targets)
 		// Non-carbon and vampires cannot cross without Matter 2, unless they are the caster
 		if (!has_matter && target != caster && (!iscarbon(target) || get_vampire_splat(target)))
+			context.log("[target] was not affected.")
 			continue
 		if (!context.consume_successes(min_success_cost, target.get_gauntlet_rating(), TRUE))
 			continue
@@ -106,8 +106,7 @@ GLOBAL_LIST_EMPTY(umbra_transfer_points)
 	if (!caster)
 		return
 
-	var/alist/rote_spheres = context.rote?.spheres
-	var/has_matter = rote_spheres?[SPHERE_MATTER] >= 2
+	var/has_matter = context.rote?.spheres?[SPHERE_MATTER] >= 2
 
 	if (!context.consume_successes(min_success_cost, caster.get_gauntlet_rating(), TRUE))
 		return
@@ -136,14 +135,14 @@ GLOBAL_LIST_EMPTY(umbra_transfer_points)
 
 	if (isliving(target))
 		var/mob/living/mob = target
-		if (rote_spheres?[SPHERE_MATTER] >= 2)
+		if (context.rote?.spheres?[SPHERE_MATTER] >= 2)
 			// fera keep their inv unless they have the undedicated flaw
 			if (!get_shifter_splat(mob) || mob.has_quirk(/datum/quirk/darkpack/undedicated))
 				mob.drop_everything(del_on_drop = FALSE, force = TRUE, del_if_nodrop = TRUE)
 
 		if (!storm_immune)
-			if (!(target.has_status_effect(/datum/status_effect/storm_ward) || HAS_TRAIT(target, TRAIT_QUANTUM_VOYAGER) || HAS_TRAIT(target, TRAIT_STORMWARDEN)))
-				apply_avatar_storm(living_target)
+			if (!(mob.has_status_effect(/datum/status_effect/storm_ward) || HAS_TRAIT(target, TRAIT_QUANTUM_VOYAGER) || HAS_TRAIT(target, TRAIT_STORMWARDEN)))
+				apply_avatar_storm(mob)
 
 	target.forceMove(destination_turf)
 

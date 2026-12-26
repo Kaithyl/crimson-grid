@@ -107,6 +107,9 @@ export const useRoteEditor = (data: RoteBuilderData, act: Act) => {
       desc: roteDesc.trim(),
       rote_data: JSON.stringify(toRoteData(graph, data.nodes)),
       rote_code: code,
+      complexity: stats.complexity,
+      expected_success_cost: stats.expected_success_cost,
+      expected_quint_cost: stats.expected_quint_cost,
     });
     setSavedGraph(graph);
     setRoteCode(code);
