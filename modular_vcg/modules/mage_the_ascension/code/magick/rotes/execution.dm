@@ -2,6 +2,8 @@
 /datum/magick_context
 	var/datum/magick_rote/rote
 
+	var/list/logs = new()
+
 	/*  Call stack executes front to back
 	 *	ROTE_EXECUTION_DATA = list<alist<"id" = node_id, "scope" = magick_scope>>
 	 *
@@ -10,6 +12,9 @@
 	 */
 	var/list/call_stack = new()
 	var/alist/port_values
+
+	// alist <node_id, TRUE>
+	var/alist/visited = new()
 
 	// State-tracking vars
 	var/current_node_id
@@ -20,6 +25,12 @@
 	var/ritual_category
 
 	var/alist/difficulty_mods = new()
+
+/datum/magick_context/proc/log(string as text, announce = TRUE)
+	var/datum/rote_node/node = get_node()
+	logs += "([current_node_id]) <[node?.name]> [string]"
+	if (announce)
+		to_chat(caster, span_info(string))
 
 // Queues to back of execution list
 /datum/magick_context/proc/enqueue_stack(node_id)

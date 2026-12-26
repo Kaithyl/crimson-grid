@@ -191,7 +191,7 @@
 		in_value_b = alist("name" = "Value", "type" = MAGICK_DATATYPE_ANY),
 	)
 	outputs = new(
-		out_act = MAGICK_PORT_TRIGGER, // This will always trigger regardless if function is true or false
+		//out_act = MAGICK_PORT_TRIGGER, // This will always trigger regardless if function is true or false
 		out_act_true = alist("name" = "True", "type" = MAGICK_DATATYPE_TRIGGER),
 		out_act_false = alist("name" = "False", "type" = MAGICK_DATATYPE_TRIGGER),
 	)
@@ -202,7 +202,7 @@
 
 	// Only the matching branch should be signaled
 	context.assign(value_a == value_b ? out_act_true : out_act_false, TRUE, MAGICK_DATATYPE_TRIGGER)
-	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+	//context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
 
 // Get Direction
 

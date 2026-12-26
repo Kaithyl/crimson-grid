@@ -26,6 +26,8 @@ export type RoteStats = {
   node_count: number;
   complexity: number;
   max_complexity: number;
+  expected_success_cost: number;
+  expected_quint_cost: number;
   nodes: Record<string, number>;
 };
 
@@ -296,10 +298,31 @@ export const skippedEffects = (graph: RoteGraph): Set<string> => {
   return skipped;
 };
 
-// Find graph path with the highest complexity cost
-export const maxPathComplexity = (graph: RoteGraph): number => {
-  const children = new Map<string, string[]>();
+// temp get start of execution graph
+export const ritualNodeId = (graph: RoteGraph): string | undefined =>
+  graph.order.find((id) => (graph.nodes[id].node.tags & TAG_RITUAL) !== 0);
+
+// temp get other root nodes
+export const sourceNodeIds = (graph: RoteGraph): string[] => {
   const hasIncoming = new Set<string>();
+  for (const wire of graph.wires) {
+    if (graph.nodes[wire.outNode] && graph.nodes[wire.inNode]) {
+      hasIncoming.add(wire.inNode);
+    }
+  }
+  return graph.order.filter((id) => !hasIncoming.has(id));
+};
+
+// Find the graph path with highest costs
+export const maxPathCost = (
+  graph: RoteGraph,
+  startId: string | undefined,
+  cost: (node: NodeData) => number,
+): number => {
+  if (!startId || !graph.nodes[startId]) {
+    return 0;
+  }
+  const children = new Map<string, string[]>();
   for (const wire of graph.wires) {
     if (!graph.nodes[wire.outNode] || !graph.nodes[wire.inNode]) {
       continue;
@@ -310,11 +333,10 @@ export const maxPathComplexity = (graph: RoteGraph): number => {
     } else {
       children.set(wire.outNode, [wire.inNode]);
     }
-    hasIncoming.add(wire.inNode);
   }
   const memo = new Map<string, number>();
   const visiting = new Set<string>();
-  const cost = (id: string): number => {
+  const pathCost = (id: string): number => {
     const cached = memo.get(id);
     if (cached !== undefined) {
       return cached;
@@ -324,23 +346,18 @@ export const maxPathComplexity = (graph: RoteGraph): number => {
       return 0;
     }
     visiting.add(id);
-    const self = graph.nodes[id]?.node.complexity ?? 0;
+    const entry = graph.nodes[id];
+    const self = entry ? cost(entry.node) : 0;
     let best = 0;
     for (const child of children.get(id) ?? []) {
-      best = Math.max(best, cost(child));
+      best = Math.max(best, pathCost(child));
     }
     visiting.delete(id);
     const total = self + best;
     memo.set(id, total);
     return total;
   };
-  let max = 0;
-  for (const id of graph.order) {
-    if (!hasIncoming.has(id)) {
-      max = Math.max(max, cost(id));
-    }
-  }
-  return max;
+  return pathCost(startId);
 };
 
 export const getStats = (graph: RoteGraph): RoteStats => {
@@ -357,10 +374,25 @@ export const getStats = (graph: RoteGraph): RoteStats => {
     }
     nodes[node.type] = (nodes[node.type] ?? 0) + 1;
   }
+
+  // temp
+  const ritualId = ritualNodeId(graph);
+  const sources = sourceNodeIds(graph).filter((id) => id !== ritualId);
+  const sourceSum = (pick: (node: NodeData) => number) =>
+    sources.reduce((sum, id) => sum + pick(graph.nodes[id].node), 0);
+
   return {
     node_count: graph.order.length,
-    complexity: maxPathComplexity(graph),
+    complexity:
+      maxPathCost(graph, ritualId, (node) => node.complexity ?? 0) +
+      sourceSum((node) => node.complexity ?? 0),
     max_complexity: maxComplexity,
+    expected_success_cost:
+      maxPathCost(graph, ritualId, (node) => node.min_success_cost ?? 0) +
+      sourceSum((node) => node.min_success_cost ?? 0),
+    expected_quint_cost:
+      maxPathCost(graph, ritualId, (node) => node.quintessence ?? 0) +
+      sourceSum((node) => node.quintessence ?? 0),
     nodes,
   };
 };

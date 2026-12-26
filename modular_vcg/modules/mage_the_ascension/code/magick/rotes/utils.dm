@@ -86,9 +86,6 @@
 	// alist<sphere, highest level used>
 	var/alist/rote_spheres = new()
 	var/highest_sphere = 0
-	var/complexity_sum = 0
-	var/expected_success_cost = 0
-	var/expected_quint_cost = 0
 	var/cast_count = 0
 	var/node_count = 0
 
@@ -164,10 +161,6 @@
 
 		if(node_def["tags"] & MAGICK_TAG_RITUAL)
 			cast_count++
-
-		complexity_sum += node_def["complexity"]
-		expected_success_cost += node_def["min_success_cost"]
-		expected_quint_cost += node_def["quintessence"]
 
 	if(!cast_count)
 		return list(null, "rote has no cast node")
@@ -277,36 +270,12 @@
 			var/list/node_def = types_by_id[id]
 			return list(null, "node '[id]' ('[node_def["name"]]') is missing a required value for input '[port_def["name"]]'")
 
-	// foci after arete roll are skipped and provide no complexity
-	var/list/skipped_foci = list()
 	var/cast_id
 	for(var/id in known_ids)
 		var/list/cast_def = types_by_id[id]
 		if(cast_def["tags"] & MAGICK_TAG_RITUAL)
 			cast_id = id
 			break
-	if(cast_id)
-		var/list/queue = list()
-		var/alist/cast_edges = rote_graph[cast_id]
-		if(cast_edges && cast_edges["out_act_cast"])
-			for(var/list/tuple in cast_edges["out_act_cast"])
-				queue += tuple[3]
-		var/list/visited = list()
-		while(length(queue))
-			var/cur = queue[1]
-			queue.Cut(1, 2)
-			if(visited[cur])
-				continue
-			visited[cur] = TRUE
-			var/alist/edges = rote_graph[cur]
-			if(edges)
-				for(var/out_key in edges)
-					for(var/list/tuple in edges[out_key])
-						queue += tuple[3]
-		for(var/id in visited)
-			var/list/def = types_by_id[id]
-			if(def["tags"] & MAGICK_TAG_FOCI)
-				skipped_foci[id] = TRUE
 
 	// extended casting requires at least one focus in the foci chain
 	if(cast_id)
@@ -337,24 +306,6 @@
 							foci_queue += tuple[3]
 			if(!has_foci)
 				return list(null, "cast node '[cast_id]' is set to cast as extended but has no foci")
-
-	// count true complexity cap
-	var/max_complexity_sum = 0
-	var/list/capped_types = list()
-	for(var/id in known_ids)
-		var/list/def = types_by_id[id]
-		if(!(def["tags"] & MAGICK_TAG_FOCI))
-			continue
-		if(skipped_foci[id])
-			continue
-		if(capped_types[def["type"]])
-			continue
-		capped_types[def["type"]] = TRUE
-		max_complexity_sum += def["complexity_cap"]
-
-	var/warning_message
-	if(complexity_sum > max_complexity_sum)
-		warning_message = "Rote complexity [complexity_sum] exceeds the maximum complexity [max_complexity_sum]. The entire rote may not execute."
 
 	// precompute initial execution stack
 	var/list/data_roots = list()
@@ -394,10 +345,7 @@
 		"port_values" = port_values,
 		"spheres" = rote_spheres,
 		"highest_sphere" = highest_sphere,
-		"complexity" = complexity_sum,
-		"expected_success_cost" = expected_success_cost,
-		"expected_quint_cost" = expected_quint_cost,
-	), warning_message)
+	), null)
 
 // Returns type_flag for the value
 /proc/magick_get_datatype(value)
@@ -420,8 +368,8 @@
 		if((common_flags & type_mask) == 0)
 			var/leaves = type_union & type_mask
 			if(leaves != 0)
-				if((leaves & ~MAGICK_DATATYPE_STRING_OR_NUMBER) == 0)
-					common_flags |= MAGICK_DATATYPE_STRING_OR_NUMBER
+				if((leaves & ~MAGICK_DATATYPE_STRING) == 0)
+					common_flags |= MAGICK_DATATYPE_STRING
 				else if((leaves & ~MAGICK_DATATYPE_ATOM) == 0)
 					common_flags |= MAGICK_DATATYPE_ATOM
 				else

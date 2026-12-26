@@ -1,7 +1,7 @@
 import {
   compressToEncodedURIComponent,
   decompressFromEncodedURIComponent,
-} from 'lz-string';
+} from '../vendor/lz-string';
 
 import { DEFAULT_SETTINGS, type RoteGraph, type RoteNode, type Wire } from './graph';
 import { findPort } from './ports';

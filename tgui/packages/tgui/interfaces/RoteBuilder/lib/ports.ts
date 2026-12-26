@@ -12,7 +12,6 @@
    FLAG_SINGLE,
    FLAG_SINGLE_OR_LIST,
    FLAG_STRING,
-   FLAG_STRING_OR_NUMBER,
    FLAG_TRIGGER,
    FLAG_TURF,
    PRIMARY_ACTIVATE_KEYS,
@@ -79,11 +78,9 @@ export const portTypeLabel = (port: PortData): string => {
   if ((type & FLAG_ANY) === FLAG_ANY) {
     parts.push('any');
   } else {
-    if ((type & FLAG_STRING_OR_NUMBER) === FLAG_STRING_OR_NUMBER) {
-      parts.push('value');
-    } else if (type & FLAG_NUMBER) {
+    if ((type & FLAG_NUMBER) === FLAG_NUMBER) {
       parts.push('number');
-    } else if (type & FLAG_STRING) {
+    } else if ((type & FLAG_STRING) === FLAG_STRING) {
       parts.push('string');
     }
     if ((type & FLAG_ATOM) === FLAG_ATOM) {
