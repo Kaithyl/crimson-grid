@@ -58,14 +58,36 @@
 		port_values[id] = node_values
 	node_values[port_key] = new /datum/magick_value(value, def["type"])
 
-// Returns a tuple (alist(rote_data), failure_message)
+// returns max total complexity along any execution path
+// any updates need to be mirrored in maxPathCost() in RoteBuilder/lib/graph.ts
+/proc/rote_max_path_complexity(alist/rote_graph, alist/node_instances, start_id, alist/memo, list/visiting)
+	if(!start_id || !node_instances[start_id])
+		return 0
+	if(memo[start_id] != null)
+		return memo[start_id]
+	if(visiting[start_id])
+		return 0
+	visiting[start_id] = TRUE
+	var/datum/rote_node/node = node_instances[start_id]
+	var/self_cost = node?.complexity || 0
+	var/best = 0
+	var/alist/edges = rote_graph[start_id]
+	if(edges)
+		for(var/out_key in edges)
+			for(var/list/tuple in edges[out_key])
+				best = max(best, rote_max_path_complexity(rote_graph, node_instances, tuple[3], memo, visiting))
+	visiting.Remove(start_id)
+	memo[start_id] = self_cost + best
+	return self_cost + best
+
+// Returns a tuple <alist(rote_data), failure_message>
 // TODO: This could be handled in rust-g instead
-/proc/compile_rote(mob/living/user, rote_rawdata)
+/proc/compile_rote(mob/living/user, rote_data_raw)
 	RETURN_TYPE(/list)
 
-	var/list/parsed = json_decode(rote_rawdata)
+	var/list/parsed = json_decode(rote_data_raw)
 	if(!istype(parsed) || !islist(parsed["nodes"]) || !islist(parsed["connections"]))
-		return list(null, "rote data has no 'nodes'/'connections' lists (raw: [copytext(rote_rawdata, 1, 256)])")
+		return list(null, "rote data has no 'nodes'/'connections' lists (raw: [copytext(rote_data_raw, 1, 256)])")
 
 	var/list/nodes = GLOB.rotebuilder_static_data["nodes"]
 	var/list/type_counts = list()
@@ -85,6 +107,12 @@
 	var/alist/node_data = new()
 	// alist<sphere, highest level used>
 	var/alist/rote_spheres = new()
+	// alist<skill type path, highest level used>
+	var/alist/rote_skills = new()
+
+	// OR of all node paradigm flags
+	var/rote_paradigm = NONE
+
 	var/highest_sphere = 0
 	var/cast_count = 0
 	var/node_count = 0
@@ -116,25 +144,37 @@
 				return list(null, "node #[node_count] (id '[id]') exceeds max_nodes [max_nodes] for node '[node_def["name"]]'")
 			type_counts[node_def["type"]] = (type_counts[node_def["type"]] || 0) + 1
 
-		// check sphere requirements
+		// calculate sphere requirements used (unmet requirements block casting, not compilation)
 		var/list/options = node_def["spheres"]
 		if(options)
 			var/sphere_index = isnum(node["sphere_index"]) ? round(node["sphere_index"]) : text2num("[node["sphere_index"]]")
 			// Default to the first option if the client omitted the index
 			if(isnull(sphere_index))
 				sphere_index = 1
-			var/spheres_met = FALSE
 			if(sphere_index >= 1 && sphere_index <= length(options))
-				ROTE_SPHERES_VALID(user, options[sphere_index], spheres_met)
-			if(sphere_index < 1 || sphere_index > length(options) || !spheres_met)
-				return list(null, "node #[node_count] (id '[id]', node '[node_def["name"]]') failed sphere requirements (sphere_index '[sphere_index]', options: [json_encode(options)])")
+				for (var/sphere as anything in options[sphere_index])
+					var/level = options[sphere_index][sphere]
+					if (rote_spheres[sphere] == null || level > rote_spheres[sphere])
+						rote_spheres[sphere] = level
+					highest_sphere = max(highest_sphere, level)
 
-			// calculate spheres used
-			for (var/sphere as anything in options[sphere_index])
-				var/level = options[sphere_index][sphere]
-				if (rote_spheres[sphere] == null || level > rote_spheres[sphere])
-					rote_spheres[sphere] = level
-				highest_sphere = max(highest_sphere, level)
+		// calculate skill requirements used (unmet requirements block casting, not compilation)
+		var/list/skill_options = node_def["skills"]
+		if(skill_options)
+			var/skill_index = isnum(node["skill_index"]) ? round(node["skill_index"]) : text2num("[node["skill_index"]]")
+			// Default to the first option if the client omitted the index
+			if(isnull(skill_index))
+				skill_index = 1
+			if(skill_index >= 1 && skill_index <= length(skill_options))
+				for (var/skill as anything in skill_options[skill_index])
+					var/level = skill_options[skill_index][skill]
+					if (rote_skills[skill] == null || level > rote_skills[skill])
+						rote_skills[skill] = level
+
+		// accumulate paradigm requirements (unmet requirements block casting, not compilation)
+		var/node_paradigm = node_def["paradigm"]
+		if(node_paradigm)
+			rote_paradigm |= node_paradigm
 
 		// resolve node singletons
 		var/node_type = text2path(node_def["type"])
@@ -277,6 +317,16 @@
 			cast_id = id
 			break
 
+	// Complexity cost of the rote (mirrors getStats() in RoteBuilder/lib/graph.ts)
+	var/complexity = 0
+	if(cast_id)
+		complexity += rote_max_path_complexity(rote_graph, node_instances, cast_id, alist(), list())
+	for(var/id in source_nodes)
+		if(id == cast_id)
+			continue
+		var/datum/rote_node/source_node = node_instances[id]
+		complexity += source_node?.complexity || 0
+
 	// extended casting requires at least one focus in the foci chain
 	if(cast_id)
 		var/has_extend_value = !isnull(raw_port_values[cast_id]?["port_in_succ"])
@@ -344,7 +394,10 @@
 		"node_data" = node_data,
 		"port_values" = port_values,
 		"spheres" = rote_spheres,
+		"skills" = rote_skills,
+		"paradigm" = rote_paradigm,
 		"highest_sphere" = highest_sphere,
+		"complexity" = complexity,
 	), null)
 
 // Returns type_flag for the value

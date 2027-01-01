@@ -15,8 +15,14 @@
 	// How much complexity this node takes up
 	var/complexity = 0
 
-	// Sphere combinations for this node
+	// Sphere requirements (possiblle combinations) for this node
 	var/list/spheres
+
+	// Skill requirements (possible combinations) for this node
+	var/list/skills
+
+	// Paradigm requirements for this node (OR bitwise)
+	var/paradigm = PARADIGM_ALL
 
 	/*
 	 * Port system for nodes
@@ -41,9 +47,6 @@
 
 	// input port keys that are not optional nor have a default value
 	var/list/required_inputs
-
-GLOBAL_LIST_INIT_TYPED(rote_nodes, /datum/rote_node, init_subtypes_w_path_keys(/datum/rote_node, list()))
-GLOBAL_LIST_INIT(rotebuilder_static_data, init_rotebuilder_static_data())
 
 /*
  *	Must override this to implement node functionaltiy
@@ -94,6 +97,8 @@ GLOBAL_LIST_INIT(rotebuilder_static_data, init_rotebuilder_static_data())
 			"complexity" = node.complexity,
 			"max_nodes" = node.max_nodes,
 			"spheres" = node.spheres,
+			"skills" = node.skills,
+			"paradigm" = node.paradigm,
 			"extendable_ports" = node.extendable_ports,
 		)
 
@@ -110,7 +115,7 @@ GLOBAL_LIST_INIT(rotebuilder_static_data, init_rotebuilder_static_data())
 
 		if(istype(node, /datum/rote_node/focus))
 			var/datum/rote_node/focus/focus_node = node
-			node_data["complexity_cap"] = focus_node.focus.complexity
+			node_data["complexity_cap"] = focus_node._focus?.complexity || 0
 		else
 			node_data["complexity_cap"] = 0
 

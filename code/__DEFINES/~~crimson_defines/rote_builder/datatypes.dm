@@ -17,7 +17,6 @@
 #define MAGICK_DATATYPE_FLAG_SINGLE				((1<<22) | MAGICK_DATATYPE_FLAG_SINGLE_OR_LIST)
 #define MAGICK_DATATYPE_FLAG_LIST				((1<<23) | MAGICK_DATATYPE_FLAG_SINGLE_OR_LIST)
 
-// This is just here to make type checking function easier
 // Any new parent types should be added here
 #define MAGICK_DATATYPE_PARENT_TYPES			(MAGICK_DATATYPE_STRING | MAGICK_DATATYPE_ATOM | MAGICK_DATATYPE_PATTERN | MAGICK_DATATYPE_FLAG_SINGLE_OR_LIST)
 // Flags that require an exact match

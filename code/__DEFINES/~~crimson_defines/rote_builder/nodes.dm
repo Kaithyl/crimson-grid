@@ -23,3 +23,12 @@
 			break; \
 		} \
 	}
+
+#define ROTE_SKILLS_VALID(user, option, result) \
+	result = TRUE; \
+	for(var/_skill_key in (option)) { \
+		if(((user).mind?.get_skill_level(_skill_key) || SKILL_LEVEL_NONE) < (option)[_skill_key]) { \
+			result = FALSE; \
+			break; \
+		} \
+	}

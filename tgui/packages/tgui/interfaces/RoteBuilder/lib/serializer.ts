@@ -16,6 +16,7 @@ type DMNode = {
   id: string;
   type_index: number;
   sphere_index?: number;
+  skill_index?: number;
   port_values?: Record<string, string>;
   userdata?: NodeUserData;
 };
@@ -50,6 +51,22 @@ export const sphereOptions = (node: NodeData): Record<string, number>[] => {
     return Object.keys(spheres as Record<string, unknown>)
       .sort((a, b) => Number(a) - Number(b))
       .map((key) => (spheres as Record<string, Record<string, number>>)[key]);
+  }
+  return [];
+};
+
+export const skillOptions = (node: NodeData): Record<string, number>[] => {
+  const skills = node.skills as unknown;
+  if (!skills) {
+    return [];
+  }
+  if (Array.isArray(skills)) {
+    return skills as Record<string, number>[];
+  }
+  if (typeof skills === 'object') {
+    return Object.keys(skills as Record<string, unknown>)
+      .sort((a, b) => Number(a) - Number(b))
+      .map((key) => (skills as Record<string, Record<string, number>>)[key]);
   }
   return [];
 };
@@ -105,6 +122,9 @@ export const toRoteData = (graph: RoteGraph, nodes: NodeData[]): DMRoteData => {
       };
       if (sphereOptions(node.node).length) {
         ref.sphere_index = node.settings.sphere_index + 1;
+      }
+      if (skillOptions(node.node).length) {
+        ref.skill_index = node.settings.skill_index + 1;
       }
       if (Object.keys(node.values).length > 0) {
         ref.port_values = toPortValues(node.values);
@@ -176,6 +196,7 @@ const fromUserData = (raw: unknown) => {
     min_success: Number(userdata.min_success) || 0,
     max_success: Number(userdata.max_success) || 0,
     sphere_index: Number(userdata.sphere_index) || 0,
+    skill_index: Number(userdata.skill_index) || 0,
     port_counts: portCounts,
   };
   const isNested = isRecord(userdata.values) || isRecord(userdata.stashed_values);

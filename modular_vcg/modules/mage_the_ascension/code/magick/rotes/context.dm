@@ -6,6 +6,10 @@
 	// Mage splat of caster
 	var/datum/splat/mage/mage_splat
 
+	var/vulgar = FALSE
+	// Describes casting stance
+	var/coincidental_casting = TRUE
+
 	// alist <node_id, alist <string_key, anything>>
 	// Used for nodes to store internal data
 	var/alist/cache = alist()
@@ -16,8 +20,8 @@
 	var/consumed_successes = 0
 	var/paradox = FALSE
 
+	// sum of complexity cap
 	var/complexity = 0
-	var/complexity_cap = 0
 
 	var/willpower_auto_success = FALSE
 	var/quint_diff_reduction = 0

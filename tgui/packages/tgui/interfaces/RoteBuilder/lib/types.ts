@@ -11,6 +11,7 @@ export type RoteBuilderData = {
 
 export type UserStats = {
   arete: number;
+  paradigm?: number;
   correspondence?: number;
   entropy?: number;
   forces?: number;
@@ -56,6 +57,8 @@ export type NodeData = {
   max_nodes?: number;
   min_success_cost?: number;
   spheres: Record<string, number>[] | Record<string, Record<string, number>>;
+  skills?: Record<string, number>[] | Record<string, Record<string, number>>;
+  paradigm?: number;
   extendable_ports?: Record<string, ExtendablePortGroup> | ExtendablePortGroup[];
   can_add_success: boolean;
   inputs: PortData[];
@@ -75,6 +78,7 @@ export type NodeSettings = {
   min_success: number;
   max_success: number;
   sphere_index: number;
+  skill_index: number;
   port_counts: Record<string, number>;
 };
 

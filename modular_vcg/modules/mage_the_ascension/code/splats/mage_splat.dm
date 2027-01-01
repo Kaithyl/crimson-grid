@@ -1,6 +1,7 @@
 /datum/splat/mage
 	abstract_type = /datum/splat/mage
 
+	var/essence
 	var/is_inverted = FALSE
 
 	var/datum/subsplat/mage_faction/faction

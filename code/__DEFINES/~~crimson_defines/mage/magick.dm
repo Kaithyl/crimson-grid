@@ -13,7 +13,8 @@
 
 /// Difficulties
 #define DIFFICULTY_TYPE_INSTRUMENT "instrument_requirement"
-#define DIFFICULTY_TYPE_INSTRUMENT_DISCARDED "discarded_instrument"
+#define DIFFICULTY_TYPE_MISSING_INSTRUMENT "instrument_missing"
+#define DIFFICULTY_TYPE_INSTRUMENT_DISCARDED "instrument_discarded"
 #define DIFFICULTY_TYPE_INSTRUMENT_SPHERE "instrument_matches_sphere"
 #define DIFFICULTY_TYPE_FAILED_RITUAL_ROLL "failed_ritual_roll"
 

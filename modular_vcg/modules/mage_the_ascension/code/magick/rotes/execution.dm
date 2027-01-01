@@ -105,6 +105,30 @@
 			var/datum/rote_node/effect/effect_node = node
 			var/datum/rote_node_data/node_data = context.rote?.get_node_data()?[node_id]
 			if (effect_node.can_add_success && (isnull(node_data?.max_success) || node_data.max_success > 0))
+				if (context.complexity < context.rote?.complexity)
+
+					var/rote_complexity = context.rote?.complexity
+					var/missing_ratio = rote_complexity ? (rote_complexity - context.complexity) / rote_complexity : 0
+					var/complexity_penalty = 0
+					// if 66% to 100% of complexity is missing, +3 diff -1 wp
+					if (missing_ratio > 0.66)
+						complexity_penalty = 3
+					// if 33% to 66% of complexity is missing, +2 diff -1 wp
+					else if (missing_ratio > 0.33)
+						complexity_penalty = 2
+					// if any complexity is missing, +1 diff -1 wp
+					else if (missing_ratio > 0)
+						complexity_penalty = 1
+
+					if (complexity_penalty > 0)
+						context.difficulty_mods[DIFFICULTY_TYPE_MISSING_INSTRUMENT] += complexity_penalty
+						var/mob/living/caster = context.caster
+						if (caster?.st_get_stat(STAT_TEMPORARY_WILLPOWER) >= MAGICK_WILLPOWER_NO_INSTRUMENT)
+							caster.st_change_stat(STAT_TEMPORARY_WILLPOWER, -MAGICK_WILLPOWER_NO_INSTRUMENT)
+						else
+							to_chat(caster, span_warning("You lack the willpower to cast without instruments."))
+							context.status = ROTE_KILLED
+							return
 				context.roll_arete()
 
 		node.activate(context)

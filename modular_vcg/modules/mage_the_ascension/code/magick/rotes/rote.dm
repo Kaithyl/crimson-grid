@@ -10,6 +10,10 @@
 
 	// Sphere requirements to cast this rote
 	var/alist/spheres
+	// Skill requirements to cast this rote
+	var/alist/skills
+	// Paradigm requirements to cast this rote
+	var/paradigm = NONE
 	// Highest sphere dots used by this rote
 	var/highest_sphere
 
@@ -26,6 +30,9 @@
 
 	var/expected_success_cost = 0
 	var/expected_quint_cost = 0
+
+	// Total complexity cost of the rote
+	var/complexity = 0
 
 /datum/magick_rote/Destroy()
 	if (action)
@@ -63,7 +70,7 @@
 		var/datum/rote_node/source/node = get_node(node_id)
 		if (!istype(node) || !isnull(active_context.read(node_id, node.out_value)))
 			continue
-		if (node.requires_crosshair(active_context, node_id))
+		if (node.requires_user_input(active_context, node_id))
 			count++
 	return count
 
@@ -87,10 +94,34 @@
 		caster.client.images -= preview_images
 	preview_images = null
 
+// temp
+/datum/magick_rote/proc/get_requirement_failure(mob/living/user)
+	if (!user)
+		return "invalid caster"
+	for (var/sphere as anything in spheres)
+		var/have = user.st_get_stat(ALL_SPHERES[sphere])
+		if (have < spheres[sphere])
+			return "requires [sphere] [spheres[sphere]] (you have [have])"
+	for (var/skill as anything in skills)
+		var/have = user.mind?.get_skill_level(skill) || SKILL_LEVEL_NONE
+		if (have < skills[skill])
+			var/datum/skill/skill_ref = GetSkillRef(skill)
+			return "requires [skill_ref?.name || "[skill]"] [skills[skill]] (you have [have])"
+	var/datum/splat/mage/mage_splat = get_mage_splat(user)
+	var/user_paradigm = mage_splat?.paradigm || NONE
+	if (paradigm && !(user_paradigm & paradigm))
+		return "paradigm flags do not match [user_paradigm], [paradigm]"
+	return null
+
 /datum/magick_rote/proc/pre_cast(mob/clicker)
 	var/datum/splat/mage/mage_splat = get_mage_splat(clicker)
 
 	if (!mage_splat)
+		return FALSE
+
+	var/failure = get_requirement_failure(clicker)
+	if (failure)
+		to_chat(clicker, span_warning("You cannot cast [name]: [failure]."))
 		return FALSE
 
 	var/alist/init_port_values = copy_init_port_values()

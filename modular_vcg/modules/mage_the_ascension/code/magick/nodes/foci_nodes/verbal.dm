@@ -38,5 +38,8 @@
 	var/spoken = copytext(message, 1, cut + 1)
 	caster.say("[spoken]-")
 
-/datum/rote_node/focus/verbal/vow_spirit
-	focus_type = /datum/magick_focus/verbal/vow_spirit
+/datum/rote_node/focus/verbal/verbal_short
+	focus_type = /datum/magick_focus/verbal/verbal_short
+
+/datum/rote_node/focus/verbal/verbal_long
+	focus_type = /datum/magick_focus/verbal/verbal_long

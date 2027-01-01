@@ -1,14 +1,13 @@
 //Note: This could be switched to get_all_tool_behaviors over types
 
-/datum/magick_focus/item/surgical_tool/
-	abstract_type = /datum/magick_focus/item/surgical_tool/
+/datum/magick_focus/item/standard/surgical_tool/
+	abstract_type = /datum/magick_focus/item/standard/surgical_tool/
 	paradigms = PARADIGM_TECHNOMANCER
 	icon = 'icons/obj/medical/surgery_tools.dmi'
-	cast_time = 1 TURNS
 
 // Scalpel
-/datum/magick_focus/item/surgical_tool/scalpel/
-	name = "Item: Scalpel"
+/datum/magick_focus/item/standard/surgical_tool/scalpel/
+	name = "Scalpel"
 	item_type = /obj/item/scalpel
 	icon_state = "scalpel"
 	start_public_sound = 'sound/items/handling/surgery/scalpel1.ogg'
@@ -16,8 +15,8 @@
 	substitute_types = list(/obj/item/knife, /obj/item/shard)
 
 // Retractor
-/datum/magick_focus/item/surgical_tool/retractor/
-	name = "Item: Retractor"
+/datum/magick_focus/item/standard/surgical_tool/retractor/
+	name = "Retractor"
 	item_type = /obj/item/retractor
 	icon_state = "retractor"
 	start_public_sound = 'sound/items/handling/surgery/retractor1.ogg'
@@ -26,16 +25,16 @@
 		/obj/item/kitchen/fork, /obj/item/kitchen/spoon, /obj/item/stack/rods)
 
 // Hemostat
-/datum/magick_focus/item/surgical_tool/hemostat/
-	name = "Item: Hemostat"
+/datum/magick_focus/item/standard/surgical_tool/hemostat/
+	name = "Hemostat"
 	item_type = /obj/item/hemostat
 	icon_state = "hemostat"
 	start_public_sound = 'sound/items/handling/surgery/hemostat1.ogg'
 	substitute_types = list(/obj/item/retractor/advanced, /obj/item/wirecutters, /obj/item/stack/cable_coil, /obj/item/stack/package_wrap)
 
 // Cautery
-/datum/magick_focus/item/surgical_tool/cautery/
-	name = "Item: Cautery"
+/datum/magick_focus/item/standard/surgical_tool/cautery/
+	name = "Cautery"
 	item_type = /obj/item/cautery
 	icon_state = "cautery"
 	start_public_sound = 'sound/items/handling/surgery/cautery1.ogg'
@@ -43,8 +42,8 @@
 	substitute_types = list(/obj/item/weldingtool, /obj/item/lighter)
 
 // Circular Saw
-/datum/magick_focus/item/surgical_tool/circular_saw/
-	name = "Item: Circular Saw"
+/datum/magick_focus/item/standard/surgical_tool/circular_saw/
+	name = "Circular Saw"
 	item_type = /obj/item/circular_saw
 	icon_state = "saw"
 	start_public_sound = 'sound/items/handling/surgery/saw.ogg'
@@ -52,16 +51,16 @@
 		/obj/item/shovel/serrated, /obj/item/melee/arm_blade)
 
 // Surgical Drill
-/datum/magick_focus/item/surgical_tool/surgicaldrill/
-	name = "Item: Surgical Drill"
+/datum/magick_focus/item/standard/surgical_tool/surgicaldrill/
+	name = "Surgical Drill"
 	item_type = /obj/item/surgicaldrill
 	icon_state = "drill"
 	start_public_sound = 'sound/items/tools/drill_use.ogg'
 	substitute_types = list(/obj/item/cautery/advanced, /obj/item/screwdriver/power, /obj/item/pickaxe/drill)
 
 // Blood Filter
-/datum/magick_focus/item/surgical_tool/blood_filter/
-	name = "Item: Blood Filter"
+/datum/magick_focus/item/standard/surgical_tool/blood_filter/
+	name = "Blood Filter"
 	item_type = /obj/item/blood_filter
 	icon_state = "bloodfilter"
 	start_public_sound = 'sound/machines/card_slide.ogg'

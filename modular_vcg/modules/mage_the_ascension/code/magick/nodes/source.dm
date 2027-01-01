@@ -21,7 +21,7 @@
 	var/node_id = context.current_node_id
 	if (!isnull(context.read(node_id, out_value)))
 		return
-	if (requires_crosshair(context, node_id))
+	if (requires_user_input(context, node_id))
 		// Re-queue this node at the front and suspend, it is resumed once a target is pushed
 		context.push_stack(node_id)
 		context.status = ROTE_SUSPENDED
@@ -33,8 +33,9 @@
 /datum/rote_node/source/proc/resolve_target(mob/caster)
 	return null
 
-// Whether the caster must use a crosshair before this node can resolve
-/datum/rote_node/source/proc/requires_crosshair(datum/magick_context/context, node_id)
+// Whether this source needs the player to provide input before it can resolve
+// Defaults to needs_crosshair, override to set custom behavior
+/datum/rote_node/source/proc/requires_user_input(datum/magick_context/context, node_id)
 	return needs_crosshair
 
 /datum/rote_node/source/proc/is_valid_target(atom/clicked_on, mob/caster)
@@ -109,7 +110,7 @@
 	return caster
 
 // Enter crosshair mode when a pattern is set so the caster can see the preview tiles
-/datum/rote_node/source/target_self/requires_crosshair(datum/magick_context/context, node_id)
+/datum/rote_node/source/target_self/requires_user_input(datum/magick_context/context, node_id)
 	var/datum/magick_value/pattern_value = context.read(node_id, in_pattern)
 	var/list/pattern = pattern_value?.value
 	return islist(pattern) && length(pattern)

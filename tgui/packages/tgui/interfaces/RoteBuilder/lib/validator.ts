@@ -9,7 +9,7 @@ import {
 } from './graph';
 import { findPort, validLink } from './ports';
 import { isPortVisible } from './ports';
-import { sphereOptions } from './serializer';
+import { skillOptions, sphereOptions } from './serializer';
 import type { NodeData, NodeSettings, UserStats } from './types';
 
 export type ValidationResult =
@@ -90,6 +90,46 @@ export const unmetSphereRequirements = (
   return missing;
 };
 
+const skillLabel = (skill: string): string => {
+  const name = skill.split('/').pop() || skill;
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
+
+export const unmetSkillRequirements = (
+  node: NodeData,
+  settings: NodeSettings,
+  userStats: UserStats,
+): string[] => {
+  const options = skillOptions(node);
+  if (!options.length) {
+    return [];
+  }
+  const option = options[settings.skill_index];
+  if (!option) {
+    return [];
+  }
+  const missing: string[] = [];
+  for (const [skill, required] of Object.entries(option)) {
+    const have = Number(userStats[skill]) || 0;
+    if (have < required) {
+      missing.push(`${skillLabel(skill)} ${required} (you have ${have})`);
+    }
+  }
+  return missing;
+};
+
+export const unmetParadigmRequirement = (
+  node: NodeData,
+  userStats: UserStats,
+): boolean => {
+  const required = Number(node.paradigm) || 0;
+  if (!required) {
+    return false;
+  }
+  const have = Number(userStats.paradigm) || 0;
+  return (have & required) === 0;
+};
+
 // For reporting compilation errors and warnings
 export const computeNodeIssues = (
   graph: RoteGraph,
@@ -128,6 +168,14 @@ export const computeNodeIssues = (
 
     for (const missing of unmetSphereRequirements(node, settings, userStats)) {
       add(id, `Requires ${missing}.`, 'warning');
+    }
+
+    for (const missing of unmetSkillRequirements(node, settings, userStats)) {
+      add(id, `Requires ${missing}.`, 'warning');
+    }
+
+    if (unmetParadigmRequirement(node, userStats)) {
+      add(id, 'Requires a compatible paradigm.', 'warning');
     }
 
     if (skipped.has(id)) {
@@ -222,6 +270,8 @@ export const validateRote = (
   const known = new Set(nodes.map((node) => node.type));
   const countByType: Record<string, number> = {};
   let castCount = 0;
+  // Requirement failures are non-fatal: unmet requirements block casting, not compilation
+  const warnings: string[] = [];
 
   for (const { node, settings, values } of graphNodes) {
     if (!known.has(node.type)) {
@@ -241,17 +291,14 @@ export const validateRote = (
       castCount++;
     }
 
-    const options = sphereOptions(node);
-    if (options.length) {
-      const option = options[settings.sphere_index];
-      if (!option) {
-        return { ok: false, error: `Invalid sphere configuration for "${node.name}".` };
-      }
-      for (const [sphere, required] of Object.entries(option)) {
-        if ((Number(userStats[sphere]) || 0) < required) {
-          return { ok: false, error: `You need ${sphere} ${required} for "${node.name}".` };
-        }
-      }
+    for (const missing of unmetSphereRequirements(node, settings, userStats)) {
+      warnings.push(`"${node.name}" requires ${missing}.`);
+    }
+    for (const missing of unmetSkillRequirements(node, settings, userStats)) {
+      warnings.push(`"${node.name}" requires ${missing}.`);
+    }
+    if (unmetParadigmRequirement(node, userStats)) {
+      warnings.push(`"${node.name}" requires a compatible paradigm.`);
     }
   }
 
@@ -259,11 +306,13 @@ export const validateRote = (
     return { ok: false, error: 'Your rote needs at least one cast node.' };
   }
 
-  let warning: string | undefined;
   const { complexity, max_complexity } = getStats(graph);
   if (complexity > max_complexity) {
-    warning = `Your rote's complexity exceeds the maximum complexity. The entire rote may not execute.`;
+    warnings.push(
+      `Your rote's complexity exceeds the maximum complexity. The entire rote may not execute.`,
+    );
   }
+  const warning = warnings.length ? warnings.join(' ') : undefined;
 
   const triggerOutUsed = new Set<string>();
   for (const wire of graph.wires) {

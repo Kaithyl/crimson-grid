@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Box, Button, Dropdown, Input, Modal, NumberInput, Section, Stack } from 'tgui-core/components';
 
-import { sphereOptions as getSphereOptions } from '../serializer';
+import { skillOptions as getSkillOptions, sphereOptions as getSphereOptions } from '../serializer';
 import type { NodeData, NodeSettings } from '../types';
 
 type Props = {
@@ -18,14 +18,26 @@ const sphereOptionText = (option: Record<string, number>) =>
     .map(([sphere, level]) => `${sphere} ${level}`)
     .join(', ');
 
+const skillLabel = (skill: string) => {
+  const name = skill.split('/').pop() || skill;
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
+
+const skillOptionText = (option: Record<string, number>) =>
+  Object.entries(option)
+    .map(([skill, level]) => `${skillLabel(skill)} ${level}`)
+    .join(', ');
+
 export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: Props) => {
   const [label, setLabel] = useState(settings.label);
   // const [successPercentage, setSuccessPercentage] = useState(settings.success_percentage);
   const [minSuccess, setMinSuccess] = useState(settings.min_success);
   const [maxSuccess, setMaxSuccess] = useState(settings.max_success);
   const [sphereIndex, setSphereIndex] = useState(settings.sphere_index);
+  const [skillIndex, setSkillIndex] = useState(settings.skill_index);
 
   const sphereOptions = getSphereOptions(node).map(sphereOptionText);
+  const skillOptions = getSkillOptions(node).map(skillOptionText);
 
   const save = () =>
     onSave({
@@ -34,6 +46,7 @@ export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: 
       min_success: minSuccess,
       max_success: maxSuccess,
       sphere_index: sphereIndex,
+      skill_index: skillIndex,
       port_counts: settings.port_counts,
     });
 
@@ -72,6 +85,27 @@ export const NodeSettingsMenu = ({ node, settings, readOnly, onSave, onClose }: 
                 />
               ) : (
                 <Box color="label">{sphereOptions[0]}</Box>
+              )}
+            </Stack.Item>
+          )}
+
+          {skillOptions.length > 0 && (
+            <Stack.Item>
+              <Box color="label" mb={1}>
+                Skills
+              </Box>
+              {skillOptions.length > 1 ? (
+                <Dropdown
+                  fluid
+                  options={skillOptions}
+                  selected={skillOptions[skillIndex] ?? skillOptions[0]}
+                  onSelected={(value) => {
+                    const index = skillOptions.indexOf(String(value));
+                    setSkillIndex(index >= 0 ? index : 0);
+                  }}
+                />
+              ) : (
+                <Box color="label">{skillOptions[0]}</Box>
               )}
             </Stack.Item>
           )}

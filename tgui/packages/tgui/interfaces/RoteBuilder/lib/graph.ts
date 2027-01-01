@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS: NodeSettings = {
   min_success: 0,
   max_success: 0,
   sphere_index: 0,
+  skill_index: 0,
   port_counts: {},
 };
 

@@ -3,13 +3,16 @@
 	tags = MAGICK_TAG_FOCI
 
 	VAR_PROTECTED/datum/magick_focus/focus_type
-	var/datum/magick_focus/focus
+	var/datum/magick_focus/_focus
 
 /datum/rote_node/focus/New()
 	. = ..()
-	focus = GLOB.magick_foci[focus_type]
-	name = !isnull(name) ? name : focus.name
-	desc = !isnull(desc) ? desc : focus.desc
+	_focus = GLOB.magick_foci[focus_type]
+	name = !isnull(name) ? name : _focus?.name
+	desc = !isnull(desc) ? desc : _focus?.desc
+
+/datum/rote_node/focus/proc/get_focus(datum/magick_context/context)
+	return _focus
 
 // Called when using the foci is interrupted
 // elapsed and total are in deciseconds
@@ -20,10 +23,12 @@
 	if (context.status != ROTE_RUNNING || context.skip_foci)
 		return FALSE
 	var/mob/living/caster = context.caster
+	var/datum/magick_focus/focus = get_focus(context)
+	if (!focus)
+		return FALSE
 	var/discarded = ("[focus.type]" in MAGE_GET_DISCARDED_INSTRUMENTS(caster))
 	var/can_use = focus.can_use(caster)
-	var/has_willpower = caster?.st_get_stat(STAT_TEMPORARY_WILLPOWER) >= MAGICK_WILLPOWER_NO_INSTRUMENT
-	return discarded || can_use || has_willpower
+	return discarded || can_use
 
 // perform the focus's action
 /datum/rote_node/focus/proc/perform(datum/magick_context/context)
@@ -43,6 +48,7 @@
 	if (!mage_splat)
 		return
 
+	var/datum/magick_focus/focus = get_focus(context)
 	if (!focus)
 		return
 
@@ -63,8 +69,10 @@
 
 	var/matches_highest_sphere = highest_sphere != null && instruments?[highest_sphere] == focus_path
 
+	// if foci is missing and is not discarded give no complexity and skip checking
 	if (!has_instrument && !discarded)
-		to_chat(caster, span_warning("You attempt to cast with a missing instrument."))
+		context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)
+		return
 
 	if (focus.cast_time)
 		var/datum/callback/extra_checks = CALLBACK(src, PROC_REF(valid), context)
@@ -85,14 +93,6 @@
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT_DISCARDED] = MAGICK_DIFF_DISCARDED_INSTRUMENT
 		//if (context.debug)
 		//	to_chat(caster, span_warning("DEBUG: [name] discarded instrument reduces difficulty by [MAGICK_DIFF_DISCARDED_INSTRUMENT]."))
-	else if (!has_instrument)
-		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT] = MAGICK_DIFF_NO_INSTRUMENT
-		//if (context.debug)
-		//	to_chat(caster, span_warning("DEBUG: [name] missing instrument penalty [MAGICK_DIFF_NO_INSTRUMENT]."))
-		if (caster?.st_get_stat(STAT_TEMPORARY_WILLPOWER) >= MAGICK_WILLPOWER_NO_INSTRUMENT)
-			caster.st_change_stat(STAT_TEMPORARY_WILLPOWER, -MAGICK_WILLPOWER_NO_INSTRUMENT)
-		else
-			to_chat(caster, span_warning("You lack the Willpower to cast without an instrument."))
 	else
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT] = MAGE_PARADIGM_PENALTY(focus.paradigms, mage_splat.paradigm || NONE)
 		//if (context.debug)
@@ -102,5 +102,8 @@
 		context.difficulty_mods[DIFFICULTY_TYPE_INSTRUMENT_SPHERE] = MAGICK_DIFF_UNIQUE_INSTRUMENT
 
 	perform(context)
+
+	// add complexity cap from foci
+	context.complexity += focus.complexity
 
 	context.assign(out_act, TRUE, MAGICK_DATATYPE_TRIGGER)

@@ -31,10 +31,8 @@
 	// bonus dice to stealthily cast vs other awareness
 	var/subtlety
 
-GLOBAL_LIST_INIT_TYPED(magick_foci, /datum/magick_focus, init_subtypes_w_path_keys(/datum/magick_focus, list()))
-
 /datum/magick_focus/proc/get_action_flags(mob/user)
 	return timed_action_flags
 
-/datum/magick_focus/proc/can_use(mob/user)
+/datum/magick_focus/proc/can_use(mob/user, list/props = null)
 	return TRUE

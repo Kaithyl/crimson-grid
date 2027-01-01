@@ -54,11 +54,14 @@
 
 	var/user_stats = list(
 		"arete" = st_user.st_get_stat(STAT_ARETE),
-		//"paradigm" = ""
+		"paradigm" = get_mage_splat(user)?.paradigm || NONE,
 	)
 
 	for(var/sphere as anything in ALL_SPHERES)
 		user_stats[sphere] = st_user.st_get_stat(ALL_SPHERES[sphere])
+
+	for(var/skill_type in GLOB.skill_types)
+		user_stats["[skill_type]"] = st_user.mind?.get_skill_level(skill_type) || SKILL_LEVEL_NONE
 
 	data["user_stats"] = user_stats
 
@@ -103,7 +106,7 @@
 		if("compile_rote")
 			var/rote_name = copytext(trim(params["name"]), 1, 41)
 			var/rote_desc = copytext(trim(params["desc"] || ""), 1, 501)
-			var/rote_rawdata = params["rote_data"]
+			var/rote_data_raw = params["rote_data"]
 			var/rote_code = params["rote_code"]
 			// trust JS client computed costs for now
 			var/rote_success_cost = text2num("[params["expected_success_cost"]]") || 0
@@ -113,7 +116,7 @@
 				to_chat(usr, span_warning("Your rote needs a name."))
 				return TRUE
 
-			if(!istext(rote_rawdata) || !length(rote_rawdata))
+			if(!istext(rote_data_raw) || !length(rote_data_raw))
 				to_chat(usr, span_warning("Your rote data is missing."))
 				return TRUE
 
@@ -121,7 +124,7 @@
 				return TRUE
 
 			// Validate rote data
-			var/alist/rote_data = validate_rote_data(usr, rote_rawdata)
+			var/alist/rote_data = validate_rote_data(usr, rote_data_raw)
 			if(!rote_data)
 				to_chat(usr, span_warning("Your rote failed validation and could not be saved."))
 				return TRUE
@@ -137,9 +140,12 @@
 			new_rote.desc = rote_desc
 			new_rote.rote_code = rote_code
 			new_rote.spheres = rote_data["spheres"]
+			new_rote.skills = rote_data["skills"]
+			new_rote.paradigm = rote_data["paradigm"]
 			new_rote.highest_sphere = rote_data["highest_sphere"]
 			new_rote.expected_success_cost = rote_success_cost
 			new_rote.expected_quint_cost = rote_quint_cost
+			new_rote.complexity = rote_data["complexity"]
 
 			// Compiled rote data
 			new_rote.set_rote_data(rote_data["rote_graph"], rote_data["rote_graph_reverse"], rote_data["node_data"], rote_data["port_values"], rote_data["call_stack"])
@@ -160,8 +166,8 @@
 
 	return FALSE
 
-/datum/action/innate/rote_builder/proc/validate_rote_data(mob/living/user, rote_rawdata)
-	var/list/result = compile_rote(user, rote_rawdata)
+/datum/action/innate/rote_builder/proc/validate_rote_data(mob/living/user, rote_data_raw)
+	var/list/result = compile_rote(user, rote_data_raw)
 	if(!result[1])
 		validation_fail(user, result[2])
 		return null

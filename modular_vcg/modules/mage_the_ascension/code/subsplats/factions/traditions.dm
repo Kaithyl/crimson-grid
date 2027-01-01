@@ -3,7 +3,7 @@
 	id = MAGE_FACTION_DREAMSPEAKERS
 	//desc = ""
 	//icon = ""
-	base_paradigm = PARADIGM_MYSTIC | PARADIGM_ANIMIST
+	base_paradigm = PARADIGM_ANIMIST
 
 /datum/subsplat/mage_faction/virtual_adept
 	name = "Virtual Adept"

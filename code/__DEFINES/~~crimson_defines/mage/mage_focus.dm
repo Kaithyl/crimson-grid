@@ -1,8 +1,9 @@
 /// Paradigms
 
+#define PARADIGM_ALL				(PARADIGM_MYSTIC | PARADIGM_TECHNOMANCER)
 #define PARADIGM_MYSTIC				(1<<0)
 #define PARADIGM_TECHNOMANCER		(1<<1)
-#define PARADIGM_ANIMIST			(1<<2)
+#define PARADIGM_ANIMIST			((1<<2) | PARADIGM_MYSTIC)
 
 /// Instruments
 
@@ -24,9 +25,6 @@
 // Difficulty penalty for technomancers/mystics using each others instruments
 #define MAGICK_DIFF_CROSS_MAGI_TECH_INSTRUMENT 3
 
-// Difficulty penalty for casting without an instrument
-#define MAGICK_DIFF_NO_INSTRUMENT 3
-
 // Willpower cost without an instrument
 #define MAGICK_WILLPOWER_NO_INSTRUMENT 1
 
@@ -34,17 +32,6 @@
 	(((focus_paradigms) & (mage_paradigm) & ~(PARADIGM_MYSTIC | PARADIGM_TECHNOMANCER)) ? MAGICK_DIFF_NONPERSONAL_PARADIGM_INSTRUMENT : \
 	(((focus_paradigms) & (mage_paradigm) & (PARADIGM_MYSTIC | PARADIGM_TECHNOMANCER)) ? MAGICK_DIFF_NONPERSONAL_INSTRUMENT : \
 	MAGICK_DIFF_CROSS_MAGI_TECH_INSTRUMENT))
-
-// Maximum difficulty penalty from instruments
-#define MAGICK_DIFF_INSTRUMENT_PENALTY_MAX 3
-#define MAGICK_APPLY_INSTRUMENT_PENALTY(context, penalty) \
-	do { \
-		var/__magick_penalty = min((penalty), MAGICK_DIFF_INSTRUMENT_PENALTY_MAX); \
-		if (__magick_penalty > (context).instrument_penalty) { \
-			(context).difficulty_mod += __magick_penalty - (context).instrument_penalty; \
-			(context).instrument_penalty = __magick_penalty; \
-		} \
-	} while (FALSE)
 
 #define MAGE_GET_INSTRUMENTS(caster) ((caster)?.client?.prefs?.focus_instruments || list())
 
